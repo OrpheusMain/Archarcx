@@ -54,7 +54,7 @@ app.post('/api/chat', async (req, res) => {
             messages: [
                 {
                     role: "system",
-                    content: `Sen ArchArcx v3.0 asistanısın. ${needsSearch ? "İnternet verilerini kullan: " + webContext : "Kendi genel bilgilerinle cevap ver."}`
+                    content: `Sen ArchArcx V3.5 asistanısın. ${needsSearch ? "İnternet verilerini kullan: " + webContext : "Kendi genel bilgilerinle cevap ver."}`
                 },
                 ...messages
             ],
@@ -73,4 +73,5 @@ app.post('/api/chat', async (req, res) => {
 });
 
 app.listen(3000, () => console.log("ArchArcx v3.0 Port 3000'de hazır."));
+
 
