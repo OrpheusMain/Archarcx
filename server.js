@@ -1,57 +1,75 @@
 const express = require('express');
-const path = require('path');
-const dotenv = require('dotenv');
 const { Mistral } = require('@mistralai/mistralai');
-
-// .env dosyasını oku
-dotenv.config();
+const axios = require('axios');
+require('dotenv').config();
 
 const app = express();
-const port = process.env.PORT || 3000;
-
-app.use(express.json({ limit: '50mb' }));
-
-// ÖNEMLİ: Statik dosyaları (index.html, resimler vb.) servis et
+app.use(express.json());
 app.use(express.static(__dirname));
 
-const apiKey = process.env.MISTRAL_API_KEY;
-const client = new Mistral({ apiKey: apiKey });
+const client = new Mistral({ apiKey: process.env.MISTRAL_API_KEY });
+
+async function searchWeb(query) {
+    try {
+        const response = await axios.post('https://api.tavily.com/search', {
+            api_key: process.env.TAVILY_API_KEY,
+            query: query,
+            search_depth: "basic",
+            max_results: 3
+        });
+        return response.data.results.map(r => `Kaynak: ${r.title}\nBilgi: ${r.content}`).join('\n\n');
+    } catch (error) {
+        console.error("Tavily Hatası:", error.message);
+        return "Güncel internet verisine ulaşılamadı.";
+    }
+}
 
 app.post('/api/chat', async (req, res) => {
     const { messages } = req.body;
-
-    if (!messages || !Array.isArray(messages)) {
-        return res.status(400).json({ error: "Geçersiz mesaj formatı." });
-    }
+    const lastUserMsg = messages[messages.length - 1].content;
 
     try {
-        const chatResponse = await client.chat.complete({
+        const intentCheck = await client.chat.complete({
             model: "mistral-large-latest",
-            messages: messages.map(msg => ({
-                role: msg.role, 
-                content: msg.content
-            })),
-            temperature: 0.7
+            messages: [
+                {
+                    role: "system", 
+                    content: "Senin adın ArchArcx, Kullanıcı mesajı güncel bilgi, hava durumu, haber, fiyat veya araştırma gerektiriyor mu? Sadece 'EVET' veya 'HAYIR' yaz."
+                },
+                { role: "user", content: lastUserMsg }
+            ],
+            maxTokens: 5,
+            temperature: 0
         });
 
-        if (chatResponse.choices && chatResponse.choices.length > 0) {
-            const botResponseText = chatResponse.choices[0].message.content;
-            res.json({ response: botResponseText });
-        } else {
-            throw new Error("API'den boş yanıt döndü.");
+        const needsSearch = intentCheck.choices[0].message.content.toUpperCase().includes("EVET");
+        let webContext = "";
+
+        if (needsSearch) {
+            webContext = await searchWeb(lastUserMsg);
         }
 
+        const response = await client.chat.complete({
+            model: "mistral-large-latest",
+            messages: [
+                {
+                    role: "system",
+                    content: `Sen ArchArcx v3.0 asistanısın. ${needsSearch ? "İnternet verilerini kullan: " + webContext : "Kendi genel bilgilerinle cevap ver."}`
+                },
+                ...messages
+            ],
+            temperature: 0.4
+        });
+
+        res.json({ 
+            response: response.choices[0].message.content,
+            searched: needsSearch 
+        });
+
     } catch (error) {
-        console.error("Mistral API Hatası:", error);
-        res.status(500).json({ error: "Yapay zeka yanıt veremedi: " + error.message });
+        console.error("Hata:", error);
+        res.status(500).json({ error: error.message });
     }
 });
 
-// Ana sayfa olarak index.html'i gönder
-app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'index.html'));
-});
-
-app.listen(port, () => {
-    console.log(`🚀 Sunucu hazır: http://localhost:${port}`);
-});
+app.listen(3000, () => console.log("ArchArcx v3.0 Port 3000'de hazır."));
