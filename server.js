@@ -34,7 +34,7 @@ app.post('/api/chat', async (req, res) => {
             messages: [
                 {
                     role: "system", 
-                    content: "Senin adın ArchArcx, Kullanıcı mesajı güncel bilgi, hava durumu, haber, fiyat veya araştırma gerektiriyor mu? Sadece 'EVET' veya 'HAYIR' yaz."
+                    content: "Kullanıcı mesajı güncel bilgi, hava durumu, haber, fiyat veya araştırma gerektiriyor mu? Sadece 'EVET' veya 'HAYIR' yaz."
                 },
                 { role: "user", content: lastUserMsg }
             ],
@@ -73,3 +73,4 @@ app.post('/api/chat', async (req, res) => {
 });
 
 app.listen(3000, () => console.log("ArchArcx v3.0 Port 3000'de hazır."));
+
