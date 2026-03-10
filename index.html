@@ -100,7 +100,6 @@
             border: 1px solid var(--border);
         }
 
-        /* Gelişmiş Kod Bloğu Penceresi */
         .code-window {
             margin: 1.5rem 0;
             border-radius: 12px;
@@ -147,18 +146,16 @@
         }
         .copy-btn:hover { background: var(--accent); color: var(--bg-color); }
 
-        /* Resim Stili */
-        /* Resim Stili Güncellemesi */
         .bot-image {
             width: 100%;
-            height: auto; /* Yüksekliği içeriğe göre bırak */
-            min-height: 200px; /* Çok küçük görünmesini engelle */
-            max-height: 500px; /* Çok aşırı uzamasını engelle */
-            object-fit: cover; /* Gerekirse alanı doldur, ama genelde auto yeterlidir */
+            height: auto; 
+            min-height: 200px; 
+            max-height: 500px; 
+            object-fit: cover; 
             border-radius: 12px;
             margin-bottom: 12px;
             border: 1px solid rgba(255, 255, 255, 0.1);
-            display: block; /* Inline-block kaynaklı boşlukları siler */
+            display: block; 
             cursor: zoom-in;
             transition: transform 0.3s;
         }
@@ -190,7 +187,7 @@
         <header class="p-5 border-b border-[var(--border)] flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <div class="w-2.5 h-2.5 bg-[var(--accent)] rounded-full animate-pulse shadow-lg"></div>
-                <h1 class="text-lg font-bold tracking-tighter">ArchArcx <span class="opacity-50 font-normal">V3.5</span></h1>
+                <h1 class="text-lg font-bold tracking-tighter">ArchArcx <span class="opacity-50 font-normal">V3.7.2</span></h1>
             </div>
             <button id="menu-button" class="p-2 hover:bg-white/5 rounded-full transition-all">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" /></svg>
@@ -229,9 +226,9 @@
                 <button onclick="setTheme('neural-black')" class="w-8 h-8 rounded-full bg-black border border-white/20 hover:scale-110 transition-all shadow-lg" title="Neural Black"></button>
                 <button onclick="setTheme('cyber-dusk')" class="w-8 h-8 rounded-full bg-purple-900 border border-purple-500 hover:scale-110 transition-all shadow-lg" title="Cyber Dusk"></button>
                 <button onclick="setTheme('paper-white')" class="w-8 h-8 rounded-full bg-white border border-gray-300 hover:scale-110 transition-all shadow-lg" title="Paper White"></button>
-                <button onclick="setTheme('sapphire-ocean')" class="w-8 h-8 rounded-lg bg-blue-900 border border-blue-400 hover:scale-105 transition-all shadow-lg" title="Sapphire Ocean"></button>
-                <button onclick="setTheme('cosmic-flare')" class="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 border border-pink-300 hover:scale-105 transition-all shadow-lg" title="Cosmic Flare"></button>
-               <button onclick="setTheme('midnight-violet')" class="w-8 h-8 rounded-lg bg-[#1a0033] border border-purple-600 hover:scale-105 transition-all shadow-lg" title="Midnight Violet"></button>
+                <button onclick="setTheme('sapphire-ocean')" class="w-8 h-8 rounded-full bg-blue-900 border border-blue-400 hover:scale-105 transition-all shadow-lg" title="Sapphire Ocean"></button>
+                <button onclick="setTheme('cosmic-flare')" class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 border border-pink-300 hover:scale-105 transition-all shadow-lg" title="Cosmic Flare"></button>
+               <button onclick="setTheme('midnight-violet')" class="w-8 h-8 rounded-full bg-[#1a0033] border border-purple-600 hover:scale-105 transition-all shadow-lg" title="Midnight Violet"></button>
             </div>
         </div>
 
@@ -470,6 +467,7 @@
     </script>
 </body>
 </html>
+
 
 
 
