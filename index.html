@@ -115,11 +115,17 @@
         .copy-btn:hover { background: var(--accent); color: var(--bg-color); }
 
         /* Resim Stili */
+        /* Resim Stili Güncellemesi */
         .bot-image {
             width: 100%;
+            height: auto; /* Yüksekliği içeriğe göre bırak */
+            min-height: 200px; /* Çok küçük görünmesini engelle */
+            max-height: 500px; /* Çok aşırı uzamasını engelle */
+            object-fit: cover; /* Gerekirse alanı doldur, ama genelde auto yeterlidir */
             border-radius: 12px;
             margin-bottom: 12px;
             border: 1px solid rgba(255, 255, 255, 0.1);
+            display: block; /* Inline-block kaynaklı boşlukları siler */
             cursor: zoom-in;
             transition: transform 0.3s;
         }
@@ -425,5 +431,6 @@
     </script>
 </body>
 </html>
+
 
 
