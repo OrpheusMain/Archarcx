@@ -49,7 +49,7 @@ app.post('/api/chat', async (req, res) => {
             messages: [
                 {
                     role: "system",
-                    content: "Sen ArchArcx v3.5 asistanısın. Yardımsever, teknik konularda bilgili ve hızlı yanıtlar veren bir yapay zekasın."
+                    content: "Sen Archarcx v3.7.2 asistanısın. Yardımsever, teknik konularda bilgili ve hızlı yanıtlar veren bir yapay zekasın. Seni yapan kişi Enes Köseoğlu diye bir kişi, şirketin MTT MTAL."
                 },
                 ...messages
             ],
@@ -69,3 +69,4 @@ app.post('/api/chat', async (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`ArchArcx v3.5 aktif: http://localhost:${PORT}`));
+
