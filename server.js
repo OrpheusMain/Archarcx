@@ -3,8 +3,7 @@ const { Mistral } = require('@mistralai/mistralai');
 require('dotenv').config();
 
 const app = express();
-
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json());
 app.use(express.static(__dirname));
 
 const client = new Mistral({ apiKey: process.env.MISTRAL_API_KEY });
@@ -18,11 +17,6 @@ function generateImageUrl(prompt) {
 
 app.post('/api/chat', async (req, res) => {
     const { messages } = req.body;
-    
-    if (!messages || messages.length === 0) {
-        return res.status(400).json({ error: "Mesaj geçmişi boş olamaz." });
-    }
-
     const lastUserMsg = messages[messages.length - 1].content;
 
     try {
@@ -31,7 +25,7 @@ app.post('/api/chat', async (req, res) => {
             messages: [
                 {
                     role: "system", 
-                    content: "Görevin kullanıcı mesajını analiz etmektir. Eğer kullanıcı bir resim, görsel, fotoğraf çizilmesini veya oluşturulmasını istiyorsa sadece 'RESIM' yaz. Diğer tüm sohbet, soru veya teknik destek durumları için sadece 'SOHBET' yaz. Başka hiçbir açıklama yapma."
+                    content: "Kullanıcı bir görsel/resim çizilmesini veya oluşturulmasını mı istiyor? Eğer öyleyse sadece 'RESIM' yaz. Diğer tüm durumlar için 'SOHBET' yaz."
                 },
                 { role: "user", content: lastUserMsg }
             ],
@@ -39,16 +33,14 @@ app.post('/api/chat', async (req, res) => {
             temperature: 0
         });
 
-        const intent = intentCheck.choices[0].message.content.trim().toUpperCase();
-
+        const intent = intentCheck.choices[0].message.content.toUpperCase();
 
         if (intent.includes("RESIM")) {
             const imageUrl = generateImageUrl(lastUserMsg);
             return res.json({ 
-                response: "İsteğin üzerine bu görseli ArchArcx motoruyla senin için tasarladım:",
+                response: "İstediğin görseli ArchArcx motoruyla senin için tasarladım:",
                 image: imageUrl,
-                type: "image",
-                searched: false
+                type: "image"
             });
         }
 
@@ -57,7 +49,7 @@ app.post('/api/chat', async (req, res) => {
             messages: [
                 {
                     role: "system",
-                    content: "Sen ArchArcx v3.5 asistanısın. Yüksek teknolojili, yardımsever ve teknik konularda uzman bir yapay zekasın. Yanıtlarını markdown formatında ver."
+                    content: "Sen ArchArcx v3.5 asistanısın. Yardımsever, teknik konularda bilgili ve hızlı yanıtlar veren bir yapay zekasın."
                 },
                 ...messages
             ],
@@ -66,27 +58,14 @@ app.post('/api/chat', async (req, res) => {
 
         res.json({ 
             response: response.choices[0].message.content,
-            type: "text",
-            image: null,
-            searched: false
+            type: "text"
         });
 
     } catch (error) {
-        console.error("ArchArcx Sunucu Hatası:", error);
-        res.status(500).json({ 
-            error: "Sistem bir hata ile karşılaştı.", 
-            details: error.message 
-        });
+        console.error("Hata:", error);
+        res.status(500).json({ error: "Sunucu tarafında bir hata oluştu." });
     }
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-    console.log(`
-    -------------------------------------------
-    ArchArcx v3.5 Sistemleri Devreye Alındı
-    Port: ${PORT}
-    URL: http://localhost:${PORT}
-    -------------------------------------------
-    `);
-});
+app.listen(PORT, () => console.log(`ArchArcx v3.5 aktif: http://localhost:${PORT}`));
