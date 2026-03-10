@@ -1,31 +1,28 @@
 const express = require('express');
 const { Mistral } = require('@mistralai/mistralai');
-const axios = require('axios');
 require('dotenv').config();
 
 const app = express();
-app.use(express.json());
+
+app.use(express.json({ limit: '10mb' }));
 app.use(express.static(__dirname));
 
 const client = new Mistral({ apiKey: process.env.MISTRAL_API_KEY });
 
-async function searchWeb(query) {
-    try {
-        const response = await axios.post('https://api.tavily.com/search', {
-            api_key: process.env.TAVILY_API_KEY,
-            query: query,
-            search_depth: "basic",
-            max_results: 3
-        });
-        return response.data.results.map(r => `Kaynak: ${r.title}\nBilgi: ${r.content}`).join('\n\n');
-    } catch (error) {
-        console.error("Tavily Hatası:", error.message);
-        return "Güncel internet verisine ulaşılamadı.";
-    }
+function generateImageUrl(prompt) {
+    const cleanPrompt = prompt.replace(/resim çiz|görsel oluştur|çiz|yap/gi, '').trim();
+    const encodedPrompt = encodeURIComponent(cleanPrompt || prompt);
+    const seed = Math.floor(Math.random() * 1000000);
+    return `https://image.pollinations.ai/prompt/${encodedPrompt}?seed=${seed}&width=1024&height=1024&nologo=true`;
 }
 
 app.post('/api/chat', async (req, res) => {
     const { messages } = req.body;
+    
+    if (!messages || messages.length === 0) {
+        return res.status(400).json({ error: "Mesaj geçmişi boş olamaz." });
+    }
+
     const lastUserMsg = messages[messages.length - 1].content;
 
     try {
@@ -34,7 +31,7 @@ app.post('/api/chat', async (req, res) => {
             messages: [
                 {
                     role: "system", 
-                    content: "Kullanıcı mesajı güncel bilgi, hava durumu, haber, fiyat veya araştırma gerektiriyor mu? Sadece 'EVET' veya 'HAYIR' yaz."
+                    content: "Görevin kullanıcı mesajını analiz etmektir. Eğer kullanıcı bir resim, görsel, fotoğraf çizilmesini veya oluşturulmasını istiyorsa sadece 'RESIM' yaz. Diğer tüm sohbet, soru veya teknik destek durumları için sadece 'SOHBET' yaz. Başka hiçbir açıklama yapma."
                 },
                 { role: "user", content: lastUserMsg }
             ],
@@ -42,11 +39,17 @@ app.post('/api/chat', async (req, res) => {
             temperature: 0
         });
 
-        const needsSearch = intentCheck.choices[0].message.content.toUpperCase().includes("EVET");
-        let webContext = "";
+        const intent = intentCheck.choices[0].message.content.trim().toUpperCase();
 
-        if (needsSearch) {
-            webContext = await searchWeb(lastUserMsg);
+
+        if (intent.includes("RESIM")) {
+            const imageUrl = generateImageUrl(lastUserMsg);
+            return res.json({ 
+                response: "İsteğin üzerine bu görseli ArchArcx motoruyla senin için tasarladım:",
+                image: imageUrl,
+                type: "image",
+                searched: false
+            });
         }
 
         const response = await client.chat.complete({
@@ -54,24 +57,36 @@ app.post('/api/chat', async (req, res) => {
             messages: [
                 {
                     role: "system",
-                    content: `Sen ArchArcx V3.5 asistanısın. ${needsSearch ? "İnternet verilerini kullan: " + webContext : "Kendi genel bilgilerinle cevap ver."}`
+                    content: "Sen ArchArcx v3.5 asistanısın. Yüksek teknolojili, yardımsever ve teknik konularda uzman bir yapay zekasın. Yanıtlarını markdown formatında ver."
                 },
                 ...messages
             ],
-            temperature: 0.4
+            temperature: 0.7
         });
 
         res.json({ 
             response: response.choices[0].message.content,
-            searched: needsSearch 
+            type: "text",
+            image: null,
+            searched: false
         });
 
     } catch (error) {
-        console.error("Hata:", error);
-        res.status(500).json({ error: error.message });
+        console.error("ArchArcx Sunucu Hatası:", error);
+        res.status(500).json({ 
+            error: "Sistem bir hata ile karşılaştı.", 
+            details: error.message 
+        });
     }
 });
 
-app.listen(3000, () => console.log("ArchArcx v3.0 Port 3000'de hazır."));
-
-
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+    console.log(`
+    -------------------------------------------
+    ArchArcx v3.5 Sistemleri Devreye Alındı
+    Port: ${PORT}
+    URL: http://localhost:${PORT}
+    -------------------------------------------
+    `);
+});
