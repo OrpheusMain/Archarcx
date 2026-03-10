@@ -246,7 +246,6 @@
             container.scrollTop = container.scrollHeight;
         }
 
-        // Gelişmiş Kod Bloklarını Uygulayan Fonksiyon
         function enhanceCodeBlocks(container) {
             container.querySelectorAll('pre').forEach(pre => {
                 const code = pre.querySelector('code');
@@ -296,38 +295,39 @@
             }
         }
 
-        function createBubble(text, sender, isNew = false, imageUrl = null) {
-            document.getElementById('empty-hint').style.display = 'none';
-            const isUser = sender === 'user';
-            const wrap = document.createElement('div');
-            wrap.className = `flex w-full ${isUser ? 'justify-end' : 'justify-start'} mb-6 px-4`;
-            
-            const bubble = document.createElement('div');
-            bubble.className = `max-w-[85%] px-5 py-3 rounded-2xl text-sm leading-relaxed ${
-                isUser ? 'bg-white text-black font-medium shadow-xl' : 'bg-[#121212] border border-white/10 text-white'
-            }`;
-
-            if (imageUrl) {
-                const img = document.createElement('img');
-                img.src = imageUrl;
-                img.className = "bot-image";
-                img.onclick = () => window.open(imageUrl, '_blank');
-                bubble.appendChild(img);
-            }
-
-            const textContainer = document.createElement('div');
-            bubble.appendChild(textContainer);
-            wrap.appendChild(bubble);
-            document.getElementById('message-list').appendChild(wrap);
-
-            if (!isUser && isNew) {
-                typeBotMessage(textContainer, text); 
-            } else {
-                textContainer.innerHTML = marked.parse(text);
-                enhanceCodeBlocks(textContainer);
-            }
-            scrollToBottom();
+            function createBubble(text, sender, isNew = false, imageUrl = null) {
+        document.getElementById('empty-hint').style.display = 'none';
+        const isUser = sender === 'user';
+        const wrap = document.createElement('div');
+        wrap.className = `flex w-full ${isUser ? 'justify-end' : 'justify-start'} mb-6 px-4`;
+        
+        const bubble = document.createElement('div');
+        bubble.className = `max-w-[85%] px-5 py-3 rounded-2xl text-sm leading-relaxed ${
+            isUser ? 'bg-white text-black font-medium shadow-xl' : 'bg-[#121212] border border-white/10 text-white'
+        }`;
+    
+        if (imageUrl) {
+            const img = document.createElement('img');
+            img.src = imageUrl;
+            img.className = "bot-image";
+            img.onload = () => scrollToBottom(); 
+            img.onclick = () => window.open(imageUrl, '_blank');
+            bubble.insertBefore(img, bubble.firstChild); 
         }
+    
+        const textContainer = document.createElement('div');
+        bubble.appendChild(textContainer);
+        wrap.appendChild(bubble);
+        document.getElementById('message-list').appendChild(wrap);
+    
+        if (!isUser && isNew) {
+            typeBotMessage(textContainer, text); 
+        } else {
+            textContainer.innerHTML = marked.parse(text);
+            enhanceCodeBlocks(textContainer);
+        }
+        scrollToBottom();
+    }
 
         function loadChatHistory() {
             chatHistoryList.innerHTML = '';
@@ -431,6 +431,7 @@
     </script>
 </body>
 </html>
+
 
 
 
