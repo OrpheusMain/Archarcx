@@ -6,6 +6,8 @@
     <title>ArchArcx V3.5 | Revamp</title>
     <link rel="icon" href="images/Archarcx.png" />
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         :root {
@@ -18,7 +20,6 @@
             --user-text: #000000;
         }
 
-        /* TEMA TANIMLAMALARI */
         body.theme-neural-black {
             --bg-color: #000000;
             --bg-gradient: radial-gradient(circle at 50% -20%, #1a1a1a 0%, #000000 100%);
@@ -66,7 +67,6 @@
             border: 1px solid var(--border);
         }
 
-        /* TABLO TASARIMI */
         table {
             width: 100%;
             border-collapse: collapse;
@@ -95,25 +95,42 @@
             opacity: 0.9;
         }
 
-        tr:nth-child(even) { background: rgba(255, 255, 255, 0.02); }
-        tr:hover { background: rgba(255, 255, 255, 0.05); }
-
-        /* KOD BLOKLARI VE KOPYALAMA BUTONU */
         pre {
-            background: rgba(0,0,0,0.3) !important;
-            padding: 16px; border-radius: 12px; border: 1px solid var(--border);
-            margin: 12px 0; overflow-x: auto; position: relative;
+            background: #0d1117 !important;
+            padding: 1.5rem 1rem 1rem 1rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin: 1.5rem 0;
+            position: relative;
+            overflow-x: auto;
         }
-        .copy-btn {
-            position: absolute; top: 8px; right: 8px;
-            padding: 4px 8px; font-size: 10px; font-weight: bold;
-            background: rgba(255,255,255,0.1); border: 1px solid var(--border);
-            border-radius: 6px; cursor: pointer; color: var(--text);
-            transition: all 0.2s; opacity: 0.5;
+        
+        code {
+            font-family: 'Fira Code', 'Cascadia Code', monospace;
+            font-size: 0.9rem;
         }
-        .copy-btn:hover { opacity: 1; background: rgba(255,255,255,0.2); }
 
-        /* ANİMASYONLAR */
+        .copy-btn {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            padding: 4px 10px;
+            font-size: 10px;
+            font-weight: 700;
+            background: var(--accent);
+            color: var(--bg-color);
+            border-radius: 6px;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: all 0.2s;
+            z-index: 10;
+        }
+        .copy-btn:hover { opacity: 1; transform: translateY(-1px); }
+
+        .message-content a { color: #3b82f6; text-decoration: underline; }
+        .message-content ul { list-style-type: disc; padding-left: 1.5rem; margin: 0.5rem 0; }
+        .message-content ol { list-style-type: decimal; padding-left: 1.5rem; margin: 0.5rem 0; }
+
         @keyframes progress { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
         .progress-bar-inner { animation: progress 2s infinite linear; }
         .sentence-fade { animation: sentenceIn 0.4s ease forwards; opacity: 0; width: 100%; }
@@ -199,19 +216,30 @@
         let chats = JSON.parse(localStorage.getItem('mistral_chats') || '{}');
         let currentChatId = null;
 
-        // --- TEMA SİSTEMİ ---
+        marked.setOptions({
+            highlight: function(code, lang) {
+                const language = hljs.getLanguage(lang) ? lang : 'plaintext';
+                return hljs.highlight(code, { language }).value;
+            },
+            breaks: true,
+            gfm: true
+        });
+
         function setTheme(themeName) {
             document.body.classList.remove('theme-neural-black', 'theme-cyber-dusk', 'theme-paper-white');
             document.body.classList.add(`theme-${themeName}`);
             localStorage.setItem('archarcx_theme', themeName);
         }
 
-        // --- KOD KOPYALAMA ---
         function copyCode(btn, text) {
             navigator.clipboard.writeText(text);
             const originalText = btn.innerText;
             btn.innerText = "KOPYALANDI!";
-            setTimeout(() => { btn.innerText = originalText; }, 2000);
+            btn.style.background = "#10b981"; 
+            setTimeout(() => { 
+                btn.innerText = originalText; 
+                btn.style.background = ""; 
+            }, 2000);
         }
 
         function setThinking(status) {
@@ -235,67 +263,68 @@
         }
 
         async function typeBotMessage(container, text) {
-            // Marked.js ile HTML'e çevir
             container.innerHTML = marked.parse(text);
             
-            // Kod bloklarına kopyalama butonlarını ekle
             container.querySelectorAll('pre').forEach(pre => {
-                const code = pre.innerText;
+                const codeElement = pre.querySelector('code');
+                const codeText = codeElement ? codeElement.innerText : pre.innerText;
                 const btn = document.createElement('button');
                 btn.className = 'copy-btn';
                 btn.innerText = 'COPY';
-                btn.onclick = () => copyCode(btn, code);
+                btn.onclick = () => copyCode(btn, codeText);
                 pre.appendChild(btn);
+                hljs.highlightElement(pre.querySelector('code') || pre);
             });
             
-            // Satır bazlı animasyon efekti
             const elements = Array.from(container.children);
             container.innerHTML = '';
             for (let el of elements) {
                 el.classList.add('sentence-fade');
                 container.appendChild(el);
                 scrollToBottom();
-                await new Promise(r => setTimeout(r, 100));
+                await new Promise(r => setTimeout(r, 80));
             }
         }
 
-        function createBubble(text, sender, isNew = false) {
-            document.getElementById('empty-hint').style.display = 'none';
-            const isUser = sender === 'user';
-            const wrap = document.createElement('div');
-            wrap.className = `flex w-full ${isUser ? 'justify-end' : 'justify-start'}`;
-            
-            const bubble = document.createElement('div');
-            bubble.className = `max-w-[90%] px-5 py-4 rounded-2xl text-sm leading-relaxed ${
-                isUser ? 'bg-[var(--user-bubble)] text-[var(--user-text)] font-medium shadow-xl' : 'bg-white/5 border border-[var(--border)] text-[var(--text)]'
-            }`;
+            function createBubble(text, sender, isNew = false, imageUrl = null) {
+        document.getElementById('empty-hint').style.display = 'none';
+        const isUser = sender === 'user';
+        const wrap = document.createElement('div');
+        wrap.className = `flex w-full ${isUser ? 'justify-end' : 'justify-start'} mb-6 px-4`;
+        
+        const bubble = document.createElement('div');
+        bubble.className = `max-w-[85%] px-5 py-3 rounded-2xl text-sm leading-relaxed ${
+            isUser ? 'bg-white text-black font-medium' : 'bg-[#121212] border border-white/10 text-white'
+        }`;
 
-            wrap.appendChild(bubble);
-            messageList.appendChild(wrap);
-
-            if (!isUser && isNew) {
-                typeBotMessage(bubble, text);
-            } else {
-                bubble.innerHTML = marked.parse(text);
-                bubble.querySelectorAll('pre').forEach(pre => {
-                    const code = pre.innerText;
-                    const btn = document.createElement('button');
-                    btn.className = 'copy-btn';
-                    btn.innerText = 'COPY';
-                    btn.onclick = () => copyCode(btn, code);
-                    pre.appendChild(btn);
-                });
-            }
-            scrollToBottom();
+        if (imageUrl) {
+            const img = document.createElement('img');
+            img.src = imageUrl;
+            img.className = "w-full h-auto rounded-lg mb-3 border border-white/5 cursor-pointer hover:opacity-90";
+            img.onclick = () => window.open(imageUrl, '_blank');
+            bubble.appendChild(img);
         }
 
-        // --- SOHBET YÖNETİMİ ---
+        const textContainer = document.createElement('div');
+        bubble.appendChild(textContainer);
+        wrap.appendChild(bubble);
+        document.getElementById('message-list').appendChild(wrap);
+
+        if (!isUser && isNew) {
+            typeBotMessage(textContainer, text); 
+        } else {
+            textContainer.innerHTML = marked.parse(text);
+            bubble.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+        }
+        scrollToBottom();
+    }
+
         function loadChatHistory() {
             chatHistoryList.innerHTML = '';
             Object.keys(chats).sort((a,b) => b-a).forEach(id => {
                 const item = document.createElement('div');
                 item.className = `p-3 text-[11px] rounded-xl cursor-pointer truncate transition-all ${id === currentChatId ? 'bg-white/10 border border-white/10 text-[var(--accent)]' : 'opacity-50 hover:opacity-100 hover:bg-white/5'}`;
-                item.textContent = "● " + chats[id].title;
+                item.textContent = "● " + (chats[id].title || "Yeni Sohbet");
                 item.onclick = () => { currentChatId = id; renderMessages(); toggleSidebar(false); };
                 chatHistoryList.appendChild(item);
             });
@@ -393,4 +422,3 @@
     </script>
 </body>
 </html>
-
