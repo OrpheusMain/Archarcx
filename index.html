@@ -208,6 +208,59 @@
         <p class="mt-8 text-[10px] text-center opacity-30 uppercase tracking-[0.3em]">Astares Studios</p>
     </div>
 </div>
+
+    <div class="mt-4 pt-4 border-t border-[var(--border)]">
+    <button onclick="openSettings()" class="flex items-center gap-3 w-full px-4 py-3 rounded-xl hover:bg-white/5 transition-all group">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[var(--accent)] group-hover:rotate-90 transition-transform duration-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="text-sm font-medium opacity-80 group-hover:opacity-100 transition-opacity">Sistem Ayarları</span>
+    </button>
+</div>
+
+<div id="settings-modal" class="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 backdrop-blur-lg invisible opacity-0 transition-all duration-300 px-4">
+    <div class="glass-effect p-8 rounded-[2rem] max-w-md w-full relative border border-[var(--border)] shadow-[0_0_50px_rgba(0,0,0,0.5)]">
+        <button onclick="closeSettings()" class="absolute top-6 right-6 text-gray-400 hover:text-[var(--accent)] transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+
+        <h2 class="text-2xl font-bold mb-8 flex items-center gap-3">
+            <span class="w-1.5 h-6 bg-[var(--accent)] rounded-full"></span>
+            Tercihler
+        </h2>
+
+        <div class="space-y-6">
+            <div class="space-y-2">
+                <label class="text-[10px] uppercase tracking-[0.2em] opacity-50 font-bold">Uygulama Dili</label>
+                <select class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-[var(--accent)] transition-colors">
+                    <option value="tr">Türkçe (Varsayılan)</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-[10px] uppercase tracking-[0.2em] opacity-50 font-bold">Bot Kişiliği</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button class="p-3 rounded-xl border border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--accent)] text-xs font-bold">Profesyonel</button>
+                    <button class="p-3 rounded-xl border border-white/10 bg-white/5 text-xs hover:border-white/30 transition-all">Yaratıcı</button>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <div class="flex justify-between items-center">
+                    <label class="text-[10px] uppercase tracking-[0.2em] opacity-50 font-bold">Maks. Yükleme Boyutu</label>
+                    <span id="size-val" class="text-xs text-[var(--accent)] font-mono">20MB</span>
+                </div>
+                <input type="range" min="5" max="100" value="20" oninput="document.getElementById('size-val').innerText = this.value + 'MB'" class="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-[var(--accent)]">
+            </div>
+        </div>
+
+        <button onclick="closeSettings()" class="w-full mt-10 py-4 bg-[var(--accent)] text-[var(--bg-color)] rounded-2xl font-bold text-sm hover:shadow-[0_0_20px_var(--accent)] transition-all active:scale-95">
+            Değişiklikleri Kaydet
+        </button>
+    </div>
+</div>
 <body class="h-screen flex items-center justify-center">
 
     <div id="custom-modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm invisible opacity-0 transition-all duration-300">
