@@ -571,6 +571,20 @@
         infoModal.onclick = (e) => {
             if (e.target === infoModal) infoModal.classList.add('invisible', 'opacity-0');
         };
+
+            function openSettings() {
+        const modal = document.getElementById('settings-modal');
+        modal.classList.remove('invisible', 'opacity-0');
+    }
+    
+    function closeSettings() {
+        const modal = document.getElementById('settings-modal');
+        modal.classList.add('invisible', 'opacity-0');
+    }
+    
+    document.getElementById('settings-modal').onclick = (e) => {
+        if (e.target.id === 'settings-modal') closeSettings();
+    };
     </script>
 </body>
 </html>
