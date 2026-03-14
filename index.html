@@ -222,21 +222,6 @@
         </div>
     </div>
 
-            <div class="space-y-2">
-                <div class="flex justify-between items-center">
-                    <label class="text-[10px] uppercase tracking-[0.2em] opacity-50 font-bold">Maks. Yükleme Boyutu</label>
-                    <span id="size-val" class="text-xs text-[var(--accent)] font-mono">20MB</span>
-                </div>
-                <input type="range" min="5" max="100" value="20" oninput="document.getElementById('size-val').innerText = this.value + 'MB'" class="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-[var(--accent)]">
-            </div>
-        </div>
-
-        <button onclick="closeSettings()" class="w-full mt-10 py-4 bg-[var(--accent)] text-[var(--bg-color)] rounded-2xl font-bold text-sm hover:shadow-[0_0_20px_var(--accent)] transition-all active:scale-95">
-            Değişiklikleri Kaydet
-        </button>
-    </div>
-</div>
-
     <div id="chat-container" class="w-full max-w-7xl h-full md:h-[95vh] flex flex-col glass-effect md:rounded-3xl shadow-2xl transition-opacity duration-1000 opacity-0">
         <header class="p-5 border-b border-[var(--border)] flex items-center justify-between">
             <div class="flex items-center gap-3">
