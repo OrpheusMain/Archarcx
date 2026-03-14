@@ -169,6 +169,7 @@
         .sidebar { background: var(--glass-bg); transform: translateX(-100%); transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); z-index: 60; }
         .sidebar.open { transform: translateX(0); }
     </style>
+    <body class="h-screen flex items-center justify-center">
 </head>
     <button id="info-button" class="fixed bottom-6 right-6 w-12 h-12 rounded-full bg-[var(--accent)] text-[var(--bg-color)] shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-50 font-bold text-xl border border-white/10">
     ?
@@ -253,8 +254,6 @@
         </button>
     </div>
 </div>
-
-<body class="h-screen flex items-center justify-center">
 
     <div id="custom-modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm invisible opacity-0 transition-all duration-300">
         <div class="glass-effect p-8 rounded-3xl max-w-sm w-full mx-4 text-center">
