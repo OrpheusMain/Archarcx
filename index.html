@@ -255,6 +255,43 @@
         </div>
     </div>
 
+    <div class="modal-body">
+    <div class="setting-group">
+        <label><i class="fas fa-robot"></i> Bot Kişiliği</label>
+        <select id="bot-personality" class="custom-select">
+            <option value="technical">Teknik Asistan (Kod Odaklı)</option>
+            <option value="creative">Yaratıcı Tasarımcı</option>
+            <option value="minimalist">Kısa ve Öz Cevaplar</option>
+            <option value="tutor">Öğretici (Adım Adım Açıklama)</option>
+        </select>
+    </div>
+
+    <div class="setting-group">
+        <label><i class="fas fa-language"></i> Sistem Dili</label>
+        <div class="toggle-group">
+            <button class="lang-btn active">TR</button>
+            <button class="lang-btn">EN</button>
+        </div>
+    </div>
+
+    <div class="setting-group">
+        <label><i class="fas fa-database"></i> Maksimum Yanıt Boyutu</label>
+        <div class="range-container">
+            <input type="range" min="128" max="4096" step="128" value="2048" id="token-limit">
+            <span id="token-value">2048 Token</span>
+        </div>
+        <small class="desc">Botun tek seferde üretebileceği maksimum veri miktarını belirler.</small>
+    </div>
+
+    <div class="setting-item">
+        <span><i class="fas fa-microchip"></i> Donanım Hızlandırma</span>
+        <label class="switch">
+            <input type="checkbox" checked>
+            <span class="slider"></span>
+        </label>
+    </div>
+</div>
+
     <div id="preview-sidebar" class="fixed top-0 right-0 w-full md:w-[45%] h-full bg-white border-l border-gray-200 z-[150] translate-x-full transition-transform duration-500 shadow-2xl flex flex-col">
         <div class="p-4 border-b flex justify-between items-center bg-gray-50">
             <div class="flex items-center gap-2">
