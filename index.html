@@ -348,18 +348,6 @@
 
 </button>
 
-    <div id="preview-sidebar" class="fixed top-0 right-0 w-[45%] h-full bg-white border-l border-gray-200 z-[100] translate-x-full transition-transform duration-500 shadow-2xl flex flex-col">
-    <div class="p-4 border-b flex justify-between items-center bg-gray-50">
-        <span class="text-xs font-bold text-gray-500 uppercase tracking-widest">Canlı Önizleme</span>
-        <button onclick="togglePreview(false)" class="text-gray-400 hover:text-red-500 transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-        </button>
-    </div>
-    <iframe id="preview-frame" class="w-full flex-grow border-none bg-white"></iframe>
-</div>
-
-
-
 <div id="info-modal" class="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-md invisible opacity-0 transition-all duration-300 px-4">
 
     <div class="glass-effect p-8 rounded-3xl max-w-lg w-full relative border border-[var(--border)]">
@@ -559,6 +547,16 @@
     </aside>
 
     <div id="overlay" class="fixed inset-0 bg-black/60 z-40 hidden backdrop-blur-sm"></div>
+
+        <div id="preview-sidebar" class="fixed top-0 right-0 w-[45%] h-full bg-white border-l border-gray-200 z-[100] translate-x-full transition-transform duration-500 shadow-2xl flex flex-col">
+    <div class="p-4 border-b flex justify-between items-center bg-gray-50">
+        <span class="text-xs font-bold text-gray-500 uppercase tracking-widest">Canlı Önizleme</span>
+        <button onclick="togglePreview(false)" class="text-gray-400 hover:text-red-500 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+    </div>
+    <iframe id="preview-frame" class="w-full flex-grow border-none bg-white"></iframe>
+</div>
 
 
 
