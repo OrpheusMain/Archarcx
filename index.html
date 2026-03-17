@@ -463,38 +463,42 @@
         }
 
         chatForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const val = userInput.value.trim();
-    if(!val) return;
-    if(!currentChatId) startNewChat();
+            e.preventDefault();
+            const val = userInput.value.trim();
+            if(!val) return;
+            if(!currentChatId) startNewChat();
 
-    createBubble(val, 'user');
-    chats[currentChatId].messages.push({ role: 'user', content: val });
-    if (chats[currentChatId].title === "Yeni Sohbet") chats[currentChatId].title = val.substring(0, 25);
-    userInput.value = '';
+            createBubble(val, 'user');
+            chats[currentChatId].messages.push({ role: 'user', content: val });
+            if (chats[currentChatId].title === "Yeni Sohbet") chats[currentChatId].title = val.substring(0, 25);
+            userInput.value = '';
+            
+            setThinking("ArchArcx V3.7.2 Düşünüyor...");
 
-    try {
-        const res = await fetch('/api/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ messages: chats[currentChatId].messages })
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ messages: chats[currentChatId].messages })
+                });
+                const data = await res.json();
+                
+                setThinking(null);
+                if(data.response) {
+                    chats[currentChatId].messages.push({ 
+                        role: 'assistant', 
+                        content: data.response,
+                        image: data.image || null 
+                    });
+                    createBubble(data.response, 'bot', true, data.image);
+                    localStorage.setItem('mistral_chats', JSON.stringify(chats));
+                    loadChatHistory();
+                }
+            } catch (err) {
+                setThinking(null);
+                createBubble("Hata: " + err.message, 'bot');
+            }
         });
-        const data = await res.json();
-        
-        if(data.response) {
-            chats[currentChatId].messages.push({ 
-                role: 'assistant', 
-                content: data.response,
-                image: data.image || null 
-            });
-            createBubble(data.response, 'bot', true, data.image);
-            localStorage.setItem('mistral_chats', JSON.stringify(chats));
-            loadChatHistory();
-        }
-    } catch (err) {
-        createBubble("Bir hata oluştu: " + err.message, 'bot');
-    }
-});
 
         document.getElementById('menu-button').onclick = () => toggleSidebar();
         overlay.onclick = () => toggleSidebar(false);
