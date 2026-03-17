@@ -1,1069 +1,583 @@
 <!DOCTYPE html>
-
 <html lang="tr">
-
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>ArchArcx V3.7.2</title>
-
     <link rel="icon" href="images/Archarcx.png" />
-
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
-
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-
     <script src="https://cdn.tailwindcss.com"></script>
-
     <style>
-
         :root {
-
             --bg-color: #000000;
-
             --glass-bg: rgba(15, 15, 15, 0.8);
-
             --border: rgba(255, 255, 255, 0.1);
-
             --accent: #ffffff;
-
             --text: #ffffff;
-
             --user-bubble: #ffffff;
-
             --user-text: #000000;
-
         }
-
-
 
         body.theme-neural-black {
-
             --bg-color: #000000;
-
             --bg-gradient: radial-gradient(circle at 50% -20%, #1a1a1a 0%, #000000 100%);
-
             --glass-bg: rgba(15, 15, 15, 0.8);
-
             --border: rgba(255, 255, 255, 0.1);
-
             --accent: #ffffff;
-
             --text: #ffffff;
-
             --user-bubble: #ffffff;
-
             --user-text: #000000;
-
         }
-
-
 
         body.theme-cyber-dusk {
-
             --bg-color: #05010d;
-
             --bg-gradient: radial-gradient(circle at 50% -20%, #1a0b2e 0%, #05010d 100%);
-
             --glass-bg: rgba(13, 2, 33, 0.8);
-
             --border: rgba(139, 92, 246, 0.3);
-
             --accent: #8b5cf6;
-
             --text: #e9d5ff;
-
             --user-bubble: #8b5cf6;
-
             --user-text: #ffffff;
-
         }
-
-
 
         body.theme-paper-white {
-
             --bg-color: #f3f4f6;
-
             --bg-gradient: linear-gradient(135deg, #f3f4f6 0%, #ffffff 100%);
-
             --glass-bg: rgba(255, 255, 255, 0.9);
-
             --border: rgba(0, 0, 0, 0.1);
-
             --accent: #111827;
-
             --text: #1f2937;
-
             --user-bubble: #111827;
-
             --user-text: #ffffff;
-
         }
-
-
 
         body.theme-sapphire-ocean {
-
             --bg-color: #000b1a;
-
             --bg-gradient: radial-gradient(circle at 50% -20%, #002b5c 0%, #000b1a 100%);
-
             --glass-bg: rgba(0, 15, 35, 0.85);
-
             --border: rgba(0, 149, 255, 0.3);
-
             --accent: #0095ff;
-
             --text: #e6f4ff;
-
             --user-bubble: #0095ff;
-
             --user-text: #ffffff;
-
         }
-
         
-
         body.theme-cosmic-flare {
-
             --bg-color: #0a0510;
-
             --bg-gradient: linear-gradient(135deg, #1a0b2e 0%, #0a0510 50%, #2e0b0b 100%);
-
             --glass-bg: rgba(20, 10, 30, 0.8);
-
             --border: rgba(255, 107, 107, 0.3);
-
             --accent: #ff6b6b;
-
             --text: #fff0f0;
-
             --user-bubble: linear-gradient(90deg, #8e2de2, #4a00e0);
-
             --user-text: #ffffff;
-
         }
-
         
-
         body.theme-midnight-violet {
-
             --bg-color: #05000a;
-
             --bg-gradient: radial-gradient(circle at 50% 120%, #1a0033 0%, #05000a 100%);
-
             --glass-bg: rgba(10, 0, 20, 0.9);
-
             --border: rgba(157, 0, 255, 0.25);
-
             --accent: #9d00ff;
-
             --text: #f2e6ff;
-
             --user-bubble: #6a00b3;
-
             --user-text: #ffffff;
-
         }
-
-
 
         body { 
-
             background: var(--bg-gradient);
-
             color: var(--text);
-
             font-family: 'Inter', sans-serif;
-
             overflow: hidden;
-
             transition: all 0.5s ease;
-
         }
-
-
 
         .glass-effect {
-
             background: var(--glass-bg);
-
             backdrop-filter: blur(20px);
-
             border: 1px solid var(--border);
-
         }
-
-
 
         .code-window {
-
             margin: 1.5rem 0;
-
             border-radius: 12px;
-
             background: #0d0d0d;
-
             border: 1px solid rgba(255, 255, 255, 0.08);
-
             overflow: hidden;
-
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-
         }
-
         .code-header {
-
             display: flex;
-
             justify-content: space-between;
-
             align-items: center;
-
             padding: 8px 16px;
-
             background: rgba(255, 255, 255, 0.03);
-
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-
         }
-
         .code-controls { display: flex; gap: 6px; }
-
         .control-dot { width: 8px; height: 8px; border-radius: 50%; opacity: 0.5; }
-
         .dot-red { background: #ff5f56; }
-
         .dot-yellow { background: #ffbd2e; }
-
         .dot-green { background: #27c93f; }
 
-
-
         .code-lang { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: rgba(255, 255, 255, 0.4); font-weight: 700; }
-
         
-
         pre {
-
             background: transparent !important;
-
             padding: 1rem !important;
-
             margin: 0 !important;
-
             border: none !important;
-
         }
-
         
-
         code { font-family: 'Fira Code', monospace; font-size: 0.85rem; }
 
-
-
         .copy-btn {
-
             padding: 4px 10px;
-
             font-size: 10px;
-
             font-weight: 700;
-
             background: rgba(255, 255, 255, 0.05);
-
             color: var(--text);
-
             border-radius: 6px;
-
             cursor: pointer;
-
             transition: all 0.2s;
-
             border: 1px solid rgba(255, 255, 255, 0.1);
-
         }
-
         .copy-btn:hover { background: var(--accent); color: var(--bg-color); }
 
-
-
         .bot-image {
-
             width: 100%;
-
             height: auto; 
-
             min-height: 200px; 
-
             max-height: 500px; 
-
             object-fit: cover; 
-
             border-radius: 12px;
-
             margin-bottom: 12px;
-
             border: 1px solid rgba(255, 255, 255, 0.1);
-
             display: block; 
-
             cursor: zoom-in;
-
             transition: transform 0.3s;
-
         }
-
         .bot-image:hover { transform: scale(1.01); }
 
-
-
         @keyframes progress { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
-
         .progress-bar-inner { animation: progress 2s infinite linear; }
-
         .sentence-fade { animation: sentenceIn 0.4s ease forwards; opacity: 0; }
-
         @keyframes sentenceIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-
-
         .sidebar { background: var(--glass-bg); transform: translateX(-100%); transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); z-index: 60; }
-
         .sidebar.open { transform: translateX(0); }
-
     </style>
-
 </head>
 
+<body class="h-screen flex items-center justify-center relative">
+
     <button id="info-button" class="fixed bottom-6 right-6 w-12 h-12 rounded-full bg-[var(--accent)] text-[var(--bg-color)] shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-50 font-bold text-xl border border-white/10">
+        ?
+    </button>
 
-    ?
+    <div id="info-modal" class="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-md invisible opacity-0 transition-all duration-300 px-4">
+        <div class="glass-effect p-8 rounded-3xl max-w-lg w-full relative border border-[var(--border)]">
+            <button id="info-close" class="absolute top-4 right-4 text-gray-500 hover:text-[var(--accent)] transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
 
-</button>
-
-<div id="info-modal" class="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-md invisible opacity-0 transition-all duration-300 px-4">
-
-    <div class="glass-effect p-8 rounded-3xl max-w-lg w-full relative border border-[var(--border)]">
-
-        <button id="info-close" class="absolute top-4 right-4 text-gray-500 hover:text-[var(--accent)] transition-colors">
-
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-
-        </button>
-
-
-
-        <div class="flex items-center gap-3 mb-6">
-
-            <div class="w-2 h-8 bg-[var(--accent)] rounded-full"></div>
-
-            <h2 class="text-2xl font-bold tracking-tighter">Yenilikler <span class="opacity-40 text-sm font-normal">v3.7.2</span></h2>
-
-        </div>
-
-
-
-        <div class="space-y-4 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
-
-            <div class="p-4 rounded-2xl bg-white/5 border border-white/5">
-
-                <h4 class="text-[var(--accent)] font-bold text-xs uppercase mb-2 tracking-widest">Görünüm & İşlevsellik</h4>
-
-                <ul class="text-sm opacity-80 space-y-2">
-
-                    <li>• 3 Farklı gradient tema seçeneği eklendi.</li>
-
-                    <li>• Yenilenmiş kod bloğu görünümleri.</li>
-
-                    <li>• Resim Oluşturma. ( Sonunda )</li>
-
-                </ul>
-
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-2 h-8 bg-[var(--accent)] rounded-full"></div>
+                <h2 class="text-2xl font-bold tracking-tighter">Yenilikler <span class="opacity-40 text-sm font-normal">v3.7.2</span></h2>
             </div>
 
-            
-
-            <div class="p-4 rounded-2xl bg-white/5 border border-white/5">
-
-                <h4 class="text-[var(--accent)] font-bold text-xs uppercase mb-2 tracking-widest">Bot altyapısı</h4>
-
-                <ul class="text-sm opacity-80 space-y-2">
-
-                    <li>• Smart-Scroll entegrasyonu.</li>
-
-                    <li>• Performans ve optimizasyon.</li>
-
-                    <li>• Yerel depolama (Local Storage) ile kalıcı sohbet geçmişi.</li>
-
-                </ul>
-
+            <div class="space-y-4 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
+                <div class="p-4 rounded-2xl bg-white/5 border border-white/5">
+                    <h4 class="text-[var(--accent)] font-bold text-xs uppercase mb-2 tracking-widest">Görünüm & İşlevsellik</h4>
+                    <ul class="text-sm opacity-80 space-y-2">
+                        <li>• 3 Farklı gradient tema seçeneği eklendi.</li>
+                        <li>• Yenilenmiş kod bloğu görünümleri.</li>
+                        <li>• Resim Oluşturma. ( Sonunda )</li>
+                    </ul>
+                </div>
+                
+                <div class="p-4 rounded-2xl bg-white/5 border border-white/5">
+                    <h4 class="text-[var(--accent)] font-bold text-xs uppercase mb-2 tracking-widest">Bot altyapısı</h4>
+                    <ul class="text-sm opacity-80 space-y-2">
+                        <li>• Smart-Scroll entegrasyonu.</li>
+                        <li>• Performans ve optimizasyon.</li>
+                        <li>• Yerel depolama (Local Storage) ile kalıcı sohbet geçmişi.</li>
+                    </ul>
+                </div>
             </div>
 
+            <p class="mt-8 text-[10px] text-center opacity-30 uppercase tracking-[0.3em]">Astares Studios</p>
         </div>
-
-
-
-        <p class="mt-8 text-[10px] text-center opacity-30 uppercase tracking-[0.3em]">Astares Studios</p>
-
     </div>
 
-</div>
-
-
-
-<body class="h-screen flex items-center justify-center">
-
-
-
     <div id="custom-modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm invisible opacity-0 transition-all duration-300">
-
         <div class="glass-effect p-8 rounded-3xl max-w-sm w-full mx-4 text-center">
-
             <h3 class="text-xl font-bold mb-4">Sohbeti Temizle?</h3>
-
             <p class="text-gray-400 mb-8 text-sm">Tüm sohbet geçmişiniz kalıcı olarak silinecek.</p>
-
             <div class="flex gap-4">
-
                 <button id="modal-cancel" class="flex-1 py-3 rounded-xl border border-white/10 hover:bg-white/5 transition-all">İptal</button>
-
                 <button id="modal-confirm" class="flex-1 py-3 rounded-xl bg-red-600 text-white font-bold hover:bg-red-700 transition-all">SİL</button>
-
             </div>
-
         </div>
-
     </div>
 
     <div id="preview-sidebar" class="fixed top-0 right-0 w-full md:w-[45%] h-full bg-white border-l border-gray-200 z-[150] translate-x-full transition-transform duration-500 shadow-2xl flex flex-col">
-    <div class="p-4 border-b flex justify-between items-center bg-gray-50">
-        <div class="flex items-center gap-2">
-            <div class="w-3 h-3 bg-green-500 rounded-full"></div>
-            <span class="text-xs font-bold text-gray-600 uppercase tracking-widest">Canlı Önizleme</span>
+        <div class="p-4 border-b flex justify-between items-center bg-gray-50">
+            <div class="flex items-center gap-2">
+                <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                <span class="text-xs font-bold text-gray-600 uppercase tracking-widest">Canlı Önizleme</span>
+            </div>
+            <button onclick="togglePreview(false)" class="p-2 hover:bg-gray-200 rounded-full transition-colors text-gray-500">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
         </div>
-        <button onclick="togglePreview(false)" class="p-2 hover:bg-gray-200 rounded-full transition-colors text-gray-500">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-        </button>
+        <iframe id="preview-frame" class="w-full flex-grow border-none bg-white"></iframe>
     </div>
-    <iframe id="preview-frame" class="w-full flex-grow border-none bg-white"></iframe>
-</div>
-
-
 
     <div id="chat-container" class="w-full max-w-7xl h-full md:h-[95vh] flex flex-col glass-effect md:rounded-3xl shadow-2xl transition-opacity duration-1000 opacity-0">
-
         <header class="p-5 border-b border-[var(--border)] flex items-center justify-between">
-
             <div class="flex items-center gap-3">
-
                 <div class="w-2.5 h-2.5 bg-[var(--accent)] rounded-full animate-pulse shadow-lg"></div>
-
                 <h1 class="text-lg font-bold tracking-tighter">ArchArcx <span class="opacity-50 font-normal">V3.7.2</span></h1>
-
             </div>
-
             <button id="menu-button" class="p-2 hover:bg-white/5 rounded-full transition-all">
-
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" /></svg>
-
             </button>
-
         </header>
 
-
-
         <main id="messages-container" class="flex-grow p-6 overflow-y-auto space-y-8 scroll-smooth">
-
             <div id="empty-hint" class="h-full flex flex-col items-center justify-center opacity-20">
-
                 <p class="text-[10px] font-mono tracking-[0.4em] uppercase">İYİ GÜNLER DİLERİM! c:</p>
-
             </div>
-
             <div id="message-list" class="space-y-8"></div>
-
             <div id="thinking-placeholder" class="mt-4"></div>
-
         </main>
 
-
-
         <footer class="p-6">
-
             <form id="chat-form" class="max-w-4xl mx-auto">
-
                 <div class="flex items-center bg-white/5 border border-[var(--border)] rounded-2xl p-2 focus-within:border-[var(--accent)] transition-all">
-
                     <input type="text" id="user-input" placeholder="Bir şey yazınız..." 
-
                         class="flex-grow bg-transparent p-3 outline-none text-sm placeholder-gray-500" autocomplete="off" />
-
                     <button type="submit" class="p-3 bg-[var(--accent)] text-[var(--bg-color)] rounded-xl hover:scale-105 active:scale-95 transition-all">
-
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" /></svg>
-
                     </button>
-
                 </div>
-
             </form>
-
         </footer>
-
     </div>
 
-
-
     <aside id="sidebar" class="sidebar fixed top-0 left-0 w-80 h-full border-r border-[var(--border)] flex flex-col p-6 shadow-2xl">
-
         <h2 class="text-[10px] font-bold opacity-50 uppercase tracking-[0.2em] mb-6">SOHBETLER</h2>
-
         <button id="new-chat-button" class="w-full py-3 bg-[var(--accent)] text-[var(--bg-color)] rounded-xl font-bold text-sm mb-4 hover:opacity-90 transition-all">+ YENİ SOHBET</button>
-
         <div id="chat-history" class="flex-grow overflow-y-auto space-y-2 mb-6"></div>
-
         
-
         <div class="mb-8 border-t border-[var(--border)] pt-6">
-
             <h3 class="text-[10px] font-bold opacity-50 uppercase tracking-widest mb-4">Görünüm</h3>
-
             <div class="flex gap-3">
-
                 <button onclick="setTheme('neural-black')" class="w-8 h-8 rounded-full bg-black border border-white/20 hover:scale-110 transition-all shadow-lg" title="Neural Black"></button>
-
                 <button onclick="setTheme('cyber-dusk')" class="w-8 h-8 rounded-full bg-purple-900 border border-purple-500 hover:scale-110 transition-all shadow-lg" title="Cyber Dusk"></button>
-
                 <button onclick="setTheme('paper-white')" class="w-8 h-8 rounded-full bg-white border border-gray-300 hover:scale-110 transition-all shadow-lg" title="Paper White"></button>
-
                 <button onclick="setTheme('sapphire-ocean')" class="w-8 h-8 rounded-full bg-blue-900 border border-blue-400 hover:scale-105 transition-all shadow-lg" title="Sapphire Ocean"></button>
-
                 <button onclick="setTheme('cosmic-flare')" class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 border border-pink-300 hover:scale-105 transition-all shadow-lg" title="Cosmic Flare"></button>
-
                <button onclick="setTheme('midnight-violet')" class="w-8 h-8 rounded-full bg-[#1a0033] border border-purple-600 hover:scale-105 transition-all shadow-lg" title="Midnight Violet"></button>
-
             </div>
-
         </div>
 
-
-
         <button id="delete-chat-button" class="text-[10px] text-red-500 font-bold uppercase tracking-widest hover:opacity-70 transition-all">Sohbeti Sil</button>
-
     </aside>
-
+    
     <div id="overlay" class="fixed inset-0 bg-black/60 z-40 hidden backdrop-blur-sm"></div>
 
     <script>
-
         const messageList = document.getElementById('message-list');
-
         const thinkingArea = document.getElementById('thinking-placeholder');
-
         const chatForm = document.getElementById('chat-form');
-
         const userInput = document.getElementById('user-input');
-
         const sidebar = document.getElementById('sidebar');
-
         const overlay = document.getElementById('overlay');
-
         const chatHistoryList = document.getElementById('chat-history');
 
-
-
         let chats = JSON.parse(localStorage.getItem('mistral_chats') || '{}');
-
         let currentChatId = null;
 
-
-
         marked.setOptions({
-
             breaks: true,
-
             gfm: true
-
         });
 
-
-
-            function setTheme(themeName) {
-
-        document.body.classList.remove(
-
-            'theme-neural-black', 'theme-cyber-dusk', 'theme-paper-white', 
-
-            'theme-sapphire-ocean', 'theme-cosmic-flare', 'theme-midnight-violet'
-
-        );
-
-        document.body.classList.add(`theme-${themeName}`);
-
-        localStorage.setItem('archarcx_theme', themeName);
-
-    }
-
-
-
-        function setThinking(status) {
-
-            if(!status) { thinkingArea.innerHTML = ''; return; }
-
-            thinkingArea.innerHTML = `
-
-                <div class="flex flex-col gap-3 p-5 bg-white/5 border border-[var(--border)] rounded-2xl w-full max-w-sm animate-pulse">
-
-                    <div class="flex items-center gap-3">
-
-                        <div class="w-1.5 h-1.5 bg-[var(--accent)] rounded-full"></div>
-
-                        <span class="text-[10px] font-bold uppercase tracking-[0.2em] opacity-50">${status}</span>
-
-                    </div>
-
-                    <div class="h-[1px] w-full bg-white/10 rounded-full overflow-hidden">
-
-                        <div class="h-full bg-[var(--accent)] w-1/4 progress-bar-inner"></div>
-
-                    </div>
-
-                </div>`;
-
-            scrollToBottom();
-
+        function setTheme(themeName) {
+            document.body.classList.remove(
+                'theme-neural-black', 'theme-cyber-dusk', 'theme-paper-white', 
+                'theme-sapphire-ocean', 'theme-cosmic-flare', 'theme-midnight-violet'
+            );
+            document.body.classList.add(`theme-${themeName}`);
+            localStorage.setItem('archarcx_theme', themeName);
         }
 
-
+        function setThinking(status) {
+            if(!status) { thinkingArea.innerHTML = ''; return; }
+            thinkingArea.innerHTML = `
+                <div class="flex flex-col gap-3 p-5 bg-white/5 border border-[var(--border)] rounded-2xl w-full max-w-sm animate-pulse">
+                    <div class="flex items-center gap-3">
+                        <div class="w-1.5 h-1.5 bg-[var(--accent)] rounded-full"></div>
+                        <span class="text-[10px] font-bold uppercase tracking-[0.2em] opacity-50">${status}</span>
+                    </div>
+                    <div class="h-[1px] w-full bg-white/10 rounded-full overflow-hidden">
+                        <div class="h-full bg-[var(--accent)] w-1/4 progress-bar-inner"></div>
+                    </div>
+                </div>`;
+            scrollToBottom();
+        }
 
         function scrollToBottom() {
-
             const container = document.getElementById('messages-container');
-
             container.scrollTop = container.scrollHeight;
-
         }
 
         function enhanceCodeBlocks(container) {
-    container.querySelectorAll('pre').forEach(pre => {
-        const code = pre.querySelector('code');
-        if (!code || pre.parentElement.classList.contains('code-window')) return;
+            container.querySelectorAll('pre').forEach(pre => {
+                const code = pre.querySelector('code');
+                if (!code || pre.parentElement.classList.contains('code-window')) return;
 
-        const lang = Array.from(code.classList).find(c => c.startsWith('language-'))?.replace('language-', '') || 'code';
-        
-        const runnableLangs = ['html', 'css', 'javascript', 'js'];
-        const isRunnable = runnableLangs.includes(lang.toLowerCase());
-        const runBtn = isRunnable ? `<button class="copy-btn !text-green-500 hover:!bg-green-500 hover:!text-white mr-2" onclick="runCode(this)">ÇALIŞTIR</button>` : '';
+                const lang = Array.from(code.classList).find(c => c.startsWith('language-'))?.replace('language-', '') || 'code';
+                
+                const runnableLangs = ['html', 'css', 'javascript', 'js'];
+                const isRunnable = runnableLangs.includes(lang.toLowerCase());
+                const runBtn = isRunnable ? `<button class="copy-btn !text-green-500 hover:!bg-green-500 hover:!text-white mr-2" onclick="runCode(this)">ÇALIŞTIR</button>` : '';
 
-        const wrapper = document.createElement('div');
-        wrapper.className = 'code-window';
-        wrapper.innerHTML = `
-            <div class="code-header">
-                <div class="code-controls">
-                    <div class="control-dot dot-red"></div>
-                    <div class="control-dot dot-yellow"></div>
-                    <div class="control-dot dot-green"></div>
-                </div>
-                <span class="code-lang">${lang}</span>
-                <div class="flex items-center">
-                    ${runBtn}
-                    <button class="copy-btn" onclick="copyText(this)">KOPYALA</button>
-                </div>
-            </div>
-        `;
-        
-        pre.parentNode.insertBefore(wrapper, pre);
-        wrapper.appendChild(pre);
-        hljs.highlightElement(code);
-    });
-}
+                const wrapper = document.createElement('div');
+                wrapper.className = 'code-window';
+                wrapper.innerHTML = `
+                    <div class="code-header">
+                        <div class="code-controls">
+                            <div class="control-dot dot-red"></div>
+                            <div class="control-dot dot-yellow"></div>
+                            <div class="control-dot dot-green"></div>
+                        </div>
+                        <span class="code-lang">${lang}</span>
+                        <div class="flex items-center">
+                            ${runBtn}
+                            <button class="copy-btn" onclick="copyText(this)">KOPYALA</button>
+                        </div>
+                    </div>
+                `;
+                
+                pre.parentNode.insertBefore(wrapper, pre);
+                wrapper.appendChild(pre);
+                hljs.highlightElement(code);
+            });
+        }
 
         window.copyText = (btn) => {
-
             const code = btn.closest('.code-window').querySelector('code').innerText;
-
             navigator.clipboard.writeText(code);
-
             const old = btn.innerText;
-
             btn.innerText = 'KOPYALANDI!';
-
             setTimeout(() => btn.innerText = old, 2000);
-
         };
-
-
 
         async function typeBotMessage(container, text) {
-
             container.innerHTML = marked.parse(text);
-
             enhanceCodeBlocks(container);
-
             
-
             const elements = Array.from(container.children);
-
             container.innerHTML = '';
-
             for (let el of elements) {
-
                 el.classList.add('sentence-fade');
-
                 container.appendChild(el);
-
                 scrollToBottom();
-
                 await new Promise(r => setTimeout(r, 60));
-
             }
-
         }
 
-
-
-            function createBubble(text, sender, isNew = false, imageUrl = null) {
-
-        document.getElementById('empty-hint').style.display = 'none';
-
-        const isUser = sender === 'user';
-
-        const wrap = document.createElement('div');
-
-        wrap.className = `flex w-full ${isUser ? 'justify-end' : 'justify-start'} mb-6 px-4`;
-
+        function createBubble(text, sender, isNew = false, imageUrl = null) {
+            document.getElementById('empty-hint').style.display = 'none';
+            const isUser = sender === 'user';
+            const wrap = document.createElement('div');
+            wrap.className = `flex w-full ${isUser ? 'justify-end' : 'justify-start'} mb-6 px-4`;
+            
+            const bubble = document.createElement('div');
+            bubble.className = `max-w-[85%] px-5 py-3 rounded-2xl text-sm leading-relaxed ${
+                isUser ? 'bg-white text-black font-medium shadow-xl' : 'bg-[#121212] border border-white/10 text-white'
+            }`;
         
-
-        const bubble = document.createElement('div');
-
-        bubble.className = `max-w-[85%] px-5 py-3 rounded-2xl text-sm leading-relaxed ${
-
-            isUser ? 'bg-white text-black font-medium shadow-xl' : 'bg-[#121212] border border-white/10 text-white'
-
-        }`;
-
-    
-
-        if (imageUrl) {
-
-            const img = document.createElement('img');
-
-            img.src = imageUrl;
-
-            img.className = "bot-image";
-
-            img.onload = () => scrollToBottom(); 
-
-            img.onclick = () => window.open(imageUrl, '_blank');
-
-            bubble.insertBefore(img, bubble.firstChild); 
-
+            if (imageUrl) {
+                const img = document.createElement('img');
+                img.src = imageUrl;
+                img.className = "bot-image";
+                img.onload = () => scrollToBottom(); 
+                img.onclick = () => window.open(imageUrl, '_blank');
+                bubble.insertBefore(img, bubble.firstChild); 
+            }
+        
+            const textContainer = document.createElement('div');
+            bubble.appendChild(textContainer);
+            wrap.appendChild(bubble);
+            document.getElementById('message-list').appendChild(wrap);
+        
+            if (!isUser && isNew) {
+                typeBotMessage(textContainer, text); 
+            } else {
+                textContainer.innerHTML = marked.parse(text);
+                enhanceCodeBlocks(textContainer);
+            }
+            scrollToBottom();
         }
-
-    
-
-        const textContainer = document.createElement('div');
-
-        bubble.appendChild(textContainer);
-
-        wrap.appendChild(bubble);
-
-        document.getElementById('message-list').appendChild(wrap);
-
-    
-
-        if (!isUser && isNew) {
-
-            typeBotMessage(textContainer, text); 
-
-        } else {
-
-            textContainer.innerHTML = marked.parse(text);
-
-            enhanceCodeBlocks(textContainer);
-
-        }
-
-        scrollToBottom();
-
-    }
-
-
 
         function loadChatHistory() {
-
             chatHistoryList.innerHTML = '';
-
             Object.keys(chats).sort((a,b) => b-a).forEach(id => {
-
                 const item = document.createElement('div');
-
                 item.className = `p-3 text-[11px] rounded-xl cursor-pointer truncate transition-all ${id === currentChatId ? 'bg-white/10 border border-white/10 text-[var(--accent)]' : 'opacity-50 hover:opacity-100 hover:bg-white/5'}`;
-
                 item.textContent = "● " + (chats[id].title || "Yeni Sohbet");
-
                 item.onclick = () => { currentChatId = id; renderMessages(); toggleSidebar(false); };
-
                 chatHistoryList.appendChild(item);
-
             });
-
         }
-
-
 
         function renderMessages() {
-
             messageList.innerHTML = '';
-
             const msgs = chats[currentChatId]?.messages || [];
-
             if (msgs.length > 0) {
-
                 document.getElementById('empty-hint').style.display = 'none';
-
                 msgs.forEach(m => createBubble(m.content, m.role === 'assistant' ? 'bot' : 'user', false, m.image));
-
             } else {
-
                 document.getElementById('empty-hint').style.display = 'flex';
-
             }
-
             loadChatHistory();
-
         }
-
-
 
         function startNewChat() {
-
             currentChatId = Date.now().toString();
-
             chats[currentChatId] = { title: "Yeni Sohbet", messages: [] };
-
             localStorage.setItem('mistral_chats', JSON.stringify(chats));
-
             renderMessages();
-
         }
-
-
 
         function toggleSidebar(force) {
-
             const isOpen = typeof force === 'boolean' ? force : !sidebar.classList.contains('open');
-
             sidebar.classList.toggle('open', isOpen);
-
             overlay.classList.toggle('hidden', !isOpen);
-
         }
 
-
-
         chatForm.addEventListener('submit', async (e) => {
-
             e.preventDefault();
-
             const val = userInput.value.trim();
-
             if(!val) return;
-
             if(!currentChatId) startNewChat();
 
-
-
             createBubble(val, 'user');
-
             chats[currentChatId].messages.push({ role: 'user', content: val });
-
             if (chats[currentChatId].title === "Yeni Sohbet") chats[currentChatId].title = val.substring(0, 25);
-
             userInput.value = '';
-
             
-
             setThinking("ArchArcx V3.7.2 Düşünüyor...");
 
-
-
             try {
-
                 const res = await fetch('/api/chat', {
-
                     method: 'POST',
-
                     headers: { 'Content-Type': 'application/json' },
-
                     body: JSON.stringify({ messages: chats[currentChatId].messages })
-
                 });
-
                 const data = await res.json();
-
                 
-
                 setThinking(null);
-
                 if(data.response) {
-
                     chats[currentChatId].messages.push({ 
-
                         role: 'assistant', 
-
                         content: data.response,
-
                         image: data.image || null 
-
                     });
-
                     createBubble(data.response, 'bot', true, data.image);
-
                     localStorage.setItem('mistral_chats', JSON.stringify(chats));
-
                     loadChatHistory();
-
                 }
-
             } catch (err) {
-
                 setThinking(null);
-
                 createBubble("Hata: " + err.message, 'bot');
-
             }
-
         });
 
-
-
         document.getElementById('menu-button').onclick = () => toggleSidebar();
-
         overlay.onclick = () => toggleSidebar(false);
-
         document.getElementById('new-chat-button').onclick = startNewChat;
-
         document.getElementById('delete-chat-button').onclick = () => document.getElementById('custom-modal').classList.remove('invisible', 'opacity-0');
-
         document.getElementById('modal-cancel').onclick = () => document.getElementById('custom-modal').classList.add('invisible', 'opacity-0');
-
         document.getElementById('modal-confirm').onclick = () => {
-
             delete chats[currentChatId];
-
             localStorage.setItem('mistral_chats', JSON.stringify(chats));
-
             document.getElementById('custom-modal').classList.add('invisible', 'opacity-0');
-
             const ids = Object.keys(chats);
-
             currentChatId = ids.length > 0 ? ids[ids.length - 1] : null;
-
             if(!currentChatId) startNewChat(); else renderMessages();
-
         };
-
-
 
         window.onload = () => {
-
             document.getElementById('chat-container').classList.replace('opacity-0', 'opacity-100');
-
             setTheme(localStorage.getItem('archarcx_theme') || 'neural-black');
-
             const ids = Object.keys(chats);
-
             if (ids.length > 0) {
-
                 currentChatId = ids[ids.length - 1];
-
                 renderMessages();
-
             } else {
-
                 startNewChat();
-
             }
-
         };
-
-
 
         const infoButton = document.getElementById('info-button');
-
         const infoModal = document.getElementById('info-modal');
-
         const infoClose = document.getElementById('info-close');
-
         
-
         infoButton.onclick = () => {
-
             infoModal.classList.remove('invisible', 'opacity-0');
-
         };
-
         
-
         infoClose.onclick = () => {
-
             infoModal.classList.add('invisible', 'opacity-0');
-
         };
-
         
-
         infoModal.onclick = (e) => {
-
             if (e.target === infoModal) infoModal.classList.add('invisible', 'opacity-0');
-
         };
 
+        // CANLI ÖNİZLEME FONKSİYONLARI
         function runCode(btn) {
-    const code = btn.closest('.code-window').querySelector('code').innerText;
-    const previewSidebar = document.getElementById('preview-sidebar');
-    const iframe = document.getElementById('preview-frame');
-    
-    previewSidebar.classList.remove('translate-x-full');
-    
-    const fullCode = `
-        <!DOCTYPE html>
-        <html>
-            <head>
-                <meta charset="UTF-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                <script src="https://cdn.tailwindcss.com"><\/script>
-                <style>
-                    body { font-family: sans-serif; margin: 0; padding: 20px; background: #f9f9f9; }
-                    ::-webkit-scrollbar { width: 8px; }
-                    ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
-                </style>
-            </head>
-            <body>
-                ${code}
-            </body>
-        </html>
-    `;
-    
-    iframe.srcdoc = fullCode;
-}
+            const code = btn.closest('.code-window').querySelector('code').innerText;
+            const previewSidebar = document.getElementById('preview-sidebar');
+            const iframe = document.getElementById('preview-frame');
+            
+            previewSidebar.classList.remove('translate-x-full');
+            
+            const fullCode = `
+                <!DOCTYPE html>
+                <html>
+                    <head>
+                        <meta charset="UTF-8">
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                        <script src="https://cdn.tailwindcss.com"><\/script>
+                        <style>
+                            body { font-family: sans-serif; margin: 0; padding: 20px; background: #f9f9f9; }
+                            ::-webkit-scrollbar { width: 8px; }
+                            ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
+                        </style>
+                    </head>
+                    <body>
+                        ${code}
+                    </body>
+                </html>
+            `;
+            
+            iframe.srcdoc = fullCode;
+        }
 
-function togglePreview(status) {
-    const sidebar = document.getElementById('preview-sidebar');
-    if(status) sidebar.classList.remove('translate-x-full');
-    else sidebar.classList.add('translate-x-full');
-}
+        function togglePreview(status) {
+            const sidebar = document.getElementById('preview-sidebar');
+            if(status) sidebar.classList.remove('translate-x-full');
+            else sidebar.classList.add('translate-x-full');
+        }
 
     </script>
-
 </body>
-
 </html>
