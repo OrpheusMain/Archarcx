@@ -161,6 +161,38 @@
         }
         .bot-image:hover { transform: scale(1.01); }
 
+        #messages-container::-webkit-scrollbar,
+        #chat-history::-webkit-scrollbar,
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 5px; 
+        }
+        
+        #messages-container::-webkit-scrollbar-track,
+        #chat-history::-webkit-scrollbar-track,
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        #messages-container::-webkit-scrollbar-thumb,
+        #chat-history::-webkit-scrollbar-thumb,
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: var(--border); 
+            border-radius: 20px;
+            transition: background 0.3s ease;
+        }
+        
+        #messages-container::-webkit-scrollbar-thumb:hover,
+        #chat-history::-webkit-scrollbar-thumb:hover,
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: var(--accent); 
+            opacity: 0.8;
+        }
+        
+        #messages-container, #chat-history, .custom-scrollbar {
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+        }
+
         @keyframes progress { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
         .progress-bar-inner { animation: progress 2s infinite linear; }
         .sentence-fade { animation: sentenceIn 0.4s ease forwards; opacity: 0; }
