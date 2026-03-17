@@ -652,61 +652,39 @@
 
         }
 
-
-
         function enhanceCodeBlocks(container) {
+    container.querySelectorAll('pre').forEach(pre => {
+        const code = pre.querySelector('code');
+        if (!code || pre.parentElement.classList.contains('code-window')) return;
 
-            container.querySelectorAll('pre').forEach(pre => {
+        const lang = Array.from(code.classList).find(c => c.startsWith('language-'))?.replace('language-', '') || 'code';
+        
+        const runnableLangs = ['html', 'css', 'javascript', 'js'];
+        const isRunnable = runnableLangs.includes(lang.toLowerCase());
+        const runBtn = isRunnable ? `<button class="copy-btn !text-green-500 hover:!bg-green-500 hover:!text-white mr-2" onclick="runCode(this)">ÇALIŞTIR</button>` : '';
 
-                const code = pre.querySelector('code');
-
-                if (!code || pre.parentElement.classList.contains('code-window')) return;
-
-
-
-                const lang = Array.from(code.classList).find(c => c.startsWith('language-'))?.replace('language-', '') || 'code';
-
-                
-
-                const wrapper = document.createElement('div');
-
-                wrapper.className = 'code-window';
-
-                wrapper.innerHTML = `
-
-                    <div class="code-header">
-
-                        <div class="code-controls">
-
-                            <div class="control-dot dot-red"></div>
-
-                            <div class="control-dot dot-yellow"></div>
-
-                            <div class="control-dot dot-green"></div>
-
-                        </div>
-
-                        <span class="code-lang">${lang}</span>
-
-                        <button class="copy-btn" onclick="copyText(this)">KOPYALA</button>
-
-                    </div>
-
-                `;
-
-                
-
-                pre.parentNode.insertBefore(wrapper, pre);
-
-                wrapper.appendChild(pre);
-
-                hljs.highlightElement(code);
-
-            });
-
-        }
-
-
+        const wrapper = document.createElement('div');
+        wrapper.className = 'code-window';
+        wrapper.innerHTML = `
+            <div class="code-header">
+                <div class="code-controls">
+                    <div class="control-dot dot-red"></div>
+                    <div class="control-dot dot-yellow"></div>
+                    <div class="control-dot dot-green"></div>
+                </div>
+                <span class="code-lang">${lang}</span>
+                <div class="flex items-center">
+                    ${runBtn}
+                    <button class="copy-btn" onclick="copyText(this)">KOPYALA</button>
+                </div>
+            </div>
+        `;
+        
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(pre);
+        hljs.highlightElement(code);
+    });
+}
 
         window.copyText = (btn) => {
 
@@ -1049,6 +1027,41 @@
             if (e.target === infoModal) infoModal.classList.add('invisible', 'opacity-0');
 
         };
+
+        function runCode(btn) {
+    const code = btn.closest('.code-window').querySelector('code').innerText;
+    const previewSidebar = document.getElementById('preview-sidebar');
+    const iframe = document.getElementById('preview-frame');
+    
+    previewSidebar.classList.remove('translate-x-full');
+    
+    const fullCode = `
+        <!DOCTYPE html>
+        <html>
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <script src="https://cdn.tailwindcss.com"><\/script>
+                <style>
+                    body { font-family: sans-serif; margin: 0; padding: 20px; background: #f9f9f9; }
+                    ::-webkit-scrollbar { width: 8px; }
+                    ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
+                </style>
+            </head>
+            <body>
+                ${code}
+            </body>
+        </html>
+    `;
+    
+    iframe.srcdoc = fullCode;
+}
+
+function togglePreview(status) {
+    const sidebar = document.getElementById('preview-sidebar');
+    if(status) sidebar.classList.remove('translate-x-full');
+    else sidebar.classList.add('translate-x-full');
+}
 
     </script>
 
