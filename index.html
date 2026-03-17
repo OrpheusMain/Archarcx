@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ArchArcx V3.7.2</title>
+    <title>ArchArcx V4.0</title>
     <link rel="icon" href="images/Archarcx.png" />
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
@@ -201,7 +201,6 @@
         .sidebar { background: var(--glass-bg); transform: translateX(-100%); transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); z-index: 60; }
         .sidebar.open { transform: translateX(0); }
 
-        /* Yeni Ayarlar Modalı CSS Stilleri */
         .setting-group {
             margin-bottom: 25px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
@@ -295,25 +294,25 @@
 
             <div class="flex items-center gap-3 mb-6">
                 <div class="w-2 h-8 bg-[var(--accent)] rounded-full"></div>
-                <h2 class="text-2xl font-bold tracking-tighter">Yenilikler <span class="opacity-40 text-sm font-normal">v3.7.2</span></h2>
+                <h2 class="text-2xl font-bold tracking-tighter">Yenilikler <span class="opacity-40 text-sm font-normal">V4.0</span></h2>
             </div>
 
             <div class="space-y-4 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
                 <div class="p-4 rounded-2xl bg-white/5 border border-white/5">
-                    <h4 class="text-[var(--accent)] font-bold text-xs uppercase mb-2 tracking-widest">Görünüm & İşlevsellik</h4>
+                    <h4 class="text-[var(--accent)] font-bold text-xs uppercase mb-2 tracking-widest">İşlevsellik</h4>
                     <ul class="text-sm opacity-80 space-y-2">
-                        <li>• 3 Farklı gradient tema seçeneği eklendi.</li>
-                        <li>• Yenilenmiş kod bloğu görünümleri.</li>
-                        <li>• Resim Oluşturma. ( Sonunda )</li>
+                        <li>• HTML kodları için canlı izleme.</li>
+                        <li>• Ayarlar menüsü.</li>
+                        <li>• Daha hızlı yanıtlar.</li>
                     </ul>
                 </div>
                 
                 <div class="p-4 rounded-2xl bg-white/5 border border-white/5">
-                    <h4 class="text-[var(--accent)] font-bold text-xs uppercase mb-2 tracking-widest">Bot altyapısı</h4>
+                    <h4 class="text-[var(--accent)] font-bold text-xs uppercase mb-2 tracking-widest">Genel Durum</h4>
                     <ul class="text-sm opacity-80 space-y-2">
-                        <li>• Smart-Scroll entegrasyonu.</li>
+                        <li>• Yeni mimari ve yayın altyapısı.</li>
                         <li>• Performans ve optimizasyon.</li>
-                        <li>• Yerel depolama (Local Storage) ile kalıcı sohbet geçmişi.</li>
+                        <li>• Görünüm iyileştirmeleri.</li>
                     </ul>
                 </div>
             </div>
@@ -397,7 +396,7 @@
         <header class="p-5 border-b border-[var(--border)] flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <div class="w-2.5 h-2.5 bg-[var(--accent)] rounded-full animate-pulse shadow-lg"></div>
-                <h1 class="text-lg font-bold tracking-tighter">ArchArcx <span class="opacity-50 font-normal">V3.7.2</span></h1>
+                <h1 class="text-lg font-bold tracking-tighter">ArchArcx <span class="opacity-50 font-normal">V4.0</span></h1>
             </div>
             
             <div class="flex items-center gap-2">
@@ -636,7 +635,7 @@
             if (chats[currentChatId].title === "Yeni Sohbet") chats[currentChatId].title = val.substring(0, 25);
             userInput.value = '';
             
-            setThinking("ArchArcx V3.7.2 Düşünüyor...");
+            setThinking("ArchArcx V4.0 Düşünüyor...");
 
             try {
                 const res = await fetch('/api/chat', {
