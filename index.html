@@ -282,6 +282,27 @@
 
 <body class="h-screen flex items-center justify-center relative">
 
+    <div id="file-preview-area" class="hidden flex items-center gap-2 p-2 bg-zinc-900 border-t border-white/10 text-xs text-white/70">
+    <div class="flex items-center gap-1 bg-zinc-800 px-2 py-1 rounded border border-white/20">
+        <span id="file-name-display">dosya.pdf</span>
+        <button onclick="clearFile()" class="text-red-400 hover:text-red-300 ml-1">×</button>
+    </div>
+</div>
+
+<div class="relative flex items-center p-4 bg-zinc-950 border-t border-white/10">
+    <input type="file" id="fileInput" class="hidden" onchange="handleFileSelect(event)">
+    
+    <button onclick="document.getElementById('fileInput').click()" class="p-2 mr-2 text-white/50 hover:text-white transition-colors duration-200">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    </button>
+
+    <input type="text" id="userInput" placeholder="Mesajınızı yazın..." class="flex-1 bg-transparent border-none focus:ring-0 text-white placeholder-white/30">
+    
+    <button onclick="sendMessage()" class="p-2 ml-2 text-white hover:scale-110 transition-transform">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+    </button>
+</div>
+
     <button id="info-button" class="fixed bottom-8 left-6 w-12 h-12 rounded-full bg-[var(--accent)] text-[var(--bg-color)] shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-50 font-bold text-xl border border-white/10">
         ?
     </button>
@@ -765,6 +786,44 @@
             else sidebar.classList.add('translate-x-full');
         }
 
+        let selectedFile = null;
+
+function handleFileSelect(event) {
+    const file = event.target.files[0];
+    if (file) {
+        selectedFile = file;
+        document.getElementById('file-name-display').innerText = file.name;
+        document.getElementById('file-preview-area').classList.remove('hidden');
+    }
+}
+
+function clearFile() {
+    selectedFile = null;
+    document.getElementById('fileInput').value = "";
+    document.getElementById('file-preview-area').classList.add('hidden');
+}
+
+// sendMessage fonksiyonunu da şu şekilde güncellemen gerekecek:
+async function sendMessage() {
+    const text = document.getElementById('userInput').value;
+    if (!text && !selectedFile) return;
+
+    // Eğer dosya varsa, FormData kullanarak gönderilmesi daha sağlıklı olur
+    // Ancak basit bir text analizi için önce dosyayı okuyup text olarak gönderebiliriz:
+    let fileContent = "";
+    if (selectedFile) {
+        // Dosya okuma işlemi (Örnek: .txt dosyası için)
+        fileContent = await selectedFile.text();
+    }
+
+    const prompt = selectedFile ? `[DOSYA İÇERİĞİ: ${fileContent}]\n\nKullanıcı Sorusu: ${text}` : text;
+    
+    // Geri kalan API isteği kodların...
+    // API'ye 'prompt' değişkenini gönder.
+    
+    clearFile(); // Gönderdikten sonra temizle
+    document.getElementById('userInput').value = "";
+}
     </script>
 </body>
 </html>
