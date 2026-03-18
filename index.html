@@ -419,26 +419,13 @@
 
         <footer class="p-6">
             <form id="chat-form" class="max-w-4xl mx-auto">
-                        <div id="file-preview-area" class="hidden flex items-center gap-2 p-2 bg-zinc-900 border-t border-white/10 text-xs text-white/70">
-            <div class="flex items-center gap-1 bg-zinc-800 px-2 py-1 rounded border border-white/20">
-                <span id="file-name-display">dosya.pdf</span>
-                <button onclick="clearFile()" class="text-red-400 hover:text-red-300 ml-1">×</button>
-            </div>
-        </div>
-        
-        <div class="relative flex items-center p-4 bg-zinc-950 border-t border-white/10">
-            <input type="file" id="fileInput" class="hidden" onchange="handleFileSelect(event)">
-            
-            <button onclick="document.getElementById('fileInput').click()" class="p-2 mr-2 text-white/50 hover:text-white transition-colors duration-200">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-            </button>
-        
-            <input type="text" id="userInput" placeholder="Mesajınızı yazın..." class="flex-1 bg-transparent border-none focus:ring-0 text-white placeholder-white/30">
-            
-            <button onclick="sendMessage()" class="p-2 ml-2 text-white hover:scale-110 transition-transform">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-            </button>
-        </div>
+                <div class="flex items-center bg-white/5 border border-[var(--border)] rounded-2xl p-2 focus-within:border-[var(--accent)] transition-all">
+                    <input type="text" id="user-input" placeholder="Bir şey yazınız..." 
+                        class="flex-grow bg-transparent p-3 outline-none text-sm placeholder-gray-500" autocomplete="off" />
+                    <button type="submit" class="p-3 bg-[var(--accent)] text-[var(--bg-color)] rounded-xl hover:scale-105 active:scale-95 transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" /></svg>
+                    </button>
+                </div>
             </form>
         </footer>
     </div>
