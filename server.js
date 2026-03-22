@@ -1,60 +1,97 @@
 const express = require('express');
 const { Mistral } = require('@mistralai/mistralai');
+const fetch = require('node-fetch');
 require('dotenv').config();
 
 const app = express();
 app.use(express.json());
 app.use(express.static(__dirname));
 
+// API İstemcileri
 const client = new Mistral({ apiKey: process.env.MISTRAL_API_KEY });
+const WAVESPEED_API_KEY = process.env.WAVESPEED_API_KEY;
 
-function generateImageUrl(prompt) {
+/**
+ * Wavespeed.ai üzerinden FLUX.1 [schnell] ile görsel oluşturma
+ */
+async function generateWavespeedImage(prompt) {
+    // Komut kelimelerini temizle
+    const cleanPrompt = prompt.replace(/resim|görsel|çiz|oluştur|yap|image|generate/gi, '').trim();
+    
+    // Wavespeed / Fal.ai standart endpoint yapısı
+    const API_URL = "https://api.wavespeed.ai/v1/flux-schnell"; 
 
-    let cleanPrompt = prompt
-        .replace(/resim|görsel|çiz|oluştur|yap|image|generate/gi, '')
-        .trim();
+    try {
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${WAVESPEED_API_KEY}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                prompt: `${cleanPrompt}, high quality, 4k resolution, cinematic lighting, masterpiece`,
+                image_size: "square_hd",
+                num_inference_steps: 4, // Schnell model için hızlı adım sayısı
+                sync_mode: true
+            })
+        });
 
-    if (!cleanPrompt || cleanPrompt.length < 2) {
-        cleanPrompt = "cyberpunk digital art masterpiece";
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.detail || "Wavespeed API Hatası");
+        }
+
+        const data = await response.json();
+        // Servis sağlayıcısına göre data.images[0].url veya data.image.url olabilir
+        return data.images ? data.images[0].url : data.image_url; 
+    } catch (error) {
+        console.error("Wavespeed Görsel Motoru Hatası:", error);
+        return null;
     }
-
-    const enhancedPrompt = encodeURIComponent(
-        `${cleanPrompt}, ultra detailed, 4k resolution`
-    );
-
-    const seed = Math.floor(Math.random() * 1000000);
-
-    return `https://image.pollinations.ai/prompt/${enhancedPrompt}?seed=${seed}&width=1024&height=1024&nologo=true&model=flux`;
 }
 
+/**
+ * Sohbet ve Görsel Üretim Ana Endpoint'i
+ */
 app.post('/api/chat', async (req, res) => {
     const { messages } = req.body;
 
     if (!messages || messages.length === 0) {
-        return res.status(400).json({ error: "Mesaj yok." });
+        return res.status(400).json({ error: "İşlenecek mesaj bulunamadı." });
     }
 
     const lastUserMsg = messages[messages.length - 1].content;
+    const msgLower = lastUserMsg.toLowerCase();
 
     try {
-        const msg = lastUserMsg.toLowerCase();
+        // 1. ADIM: Görsel İsteği Kontrolü
+        if (msgLower.match(/resim|görsel|çiz|oluştur/)) {
+            const imageUrl = await generateWavespeedImage(lastUserMsg);
 
-        if (msg.match(/resim|görsel|çiz|oluştur/)) {
-            const imageUrl = generateImageUrl(lastUserMsg);
-
-            return res.json({
-                response: "Görsel hazır:",
-                image: imageUrl,
-                type: "image"
-            });
+            if (imageUrl) {
+                return res.json({
+                    response: "Archarcx V4.0 Wavespeed motoruyla görselini hazırladı:",
+                    image: imageUrl,
+                    type: "image"
+                });
+            } else {
+                return res.json({ 
+                    response: "Görsel motoruna şu an ulaşılamıyor. Lütfen API anahtarını kontrol et veya daha sonra tekrar dene.", 
+                    type: "text" 
+                });
+            }
         }
 
+        // 2. ADIM: Normal Sohbet (Mistral)
         const response = await client.chat.complete({
             model: "mistral-large-latest",
             messages: [
                 {
                     role: "system",
-                    content: "Sen Archarcx v4.0 asistanısın. Teknik, hızlı ve yardımseversin. Yapımcın Enes Köseoğlu adlı bir kişi, MTT MTAL'de çalışmalarını sürdürüyor, Eğer verdiğin yanıt teknik bir konuysa veya uzunsa, yanıtın en sonuna kesinlikle '---SOURCES--- [Konu 1, Konu 2]' formatında arama yapılabilecek 1 veya 2 anahtar kelime ekle. (Örn: ---SOURCES--- [React Hooks, JavaScript Async])"
+                    content: `Sen Archarcx v4.0 asistanısın. Teknik, hızlı ve çözüm odaklısın. Yapımcın Enes Köseoğlu adlı bir kişi, MTT MTAL'de çalışmalarını sürdürüyor,
+                    Önemli Kurallar:
+                    1. Eğer verdiğin yanıt uzunsa veya teknik bir bilgi içeriyorsa, yanıtın en sonuna mutlaka '---SOURCES--- [Konu 1, Konu 2]' formatında 1-2 anahtar kelime ekle.
+                    2. Dosya içerikleri sana gönderildiğinde onları dikkatle analiz et.`
                 },
                 ...messages
             ],
@@ -63,32 +100,33 @@ app.post('/api/chat', async (req, res) => {
 
         let botResponse = response.choices[0].message.content;
 
+        // 3. ADIM: Kaynakları (Sources) Tespit Et ve Butonlara Dönüştür
         if (botResponse.includes("---SOURCES---")) {
             const parts = botResponse.split("---SOURCES---");
-            const mainContent = parts[0].trim();
-            const sourcesText = parts[1] ? parts[1].replace(/[\[\]]/g, "").trim() : "";
+            const mainText = parts[0].trim();
+            const rawKeywords = parts[1] ? parts[1].replace(/[\[\]]/g, "").trim() : "";
 
-            let resourceHtml = `\n\n<div class="mt-4 p-3 bg-white/5 rounded-lg border border-white/10">
-                <p class="text-xs font-bold text-zinc-500 uppercase mb-2">İlgili Kaynaklar ve Aramalar</p>
-                <div class="flex flex-wrap gap-2">`;
-
-            if (sourcesText) {
-
-                const keywords = sourcesText.split(",").map(k => k.trim()).filter(k => k);
+            if (rawKeywords) {
+                const keywords = rawKeywords.split(",").map(k => k.trim()).filter(k => k);
                 
+                let resourceHtml = `\n\n<div class="mt-4 p-3 bg-white/5 rounded-lg border border-white/10 shadow-xl">
+                    <p class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-3">Archarcx Kaynak Önerileri</p>
+                    <div class="flex flex-wrap gap-2">`;
+
                 keywords.forEach(query => {
+                    const encoded = encodeURIComponent(query);
                     resourceHtml += `
-                    <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(query)}" target="_blank" class="flex items-center gap-2 px-3 py-1 bg-red-600/20 hover:bg-red-600/40 text-red-400 text-xs rounded-full transition-all border border-red-600/30 no-underline">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-                        ${query}
+                    <a href="https://www.youtube.com/results?search_query=${encoded}" target="_blank" class="flex items-center gap-2 px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs rounded-full border border-red-500/20 transition-all no-underline">
+                        <span class="opacity-70">📺</span> ${query}
                     </a>
-                    <a href="https://www.google.com/search?q=${encodeURIComponent(query)}" target="_blank" class="flex items-center gap-2 px-3 py-1 bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 text-xs rounded-full transition-all border border-blue-600/30 no-underline">
-                        🔍 ${query}
+                    <a href="https://www.google.com/search?q=${encoded}" target="_blank" class="flex items-center gap-2 px-3 py-1.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 text-xs rounded-full border border-blue-500/20 transition-all no-underline">
+                        <span class="opacity-70">🔍</span> Ara
                     </a>`;
                 });
+
+                resourceHtml += `</div></div>`;
+                botResponse = mainText + resourceHtml;
             }
-            resourceHtml += `</div></div>`;
-            botResponse = mainContent + resourceHtml; 
         }
 
         res.json({
@@ -97,20 +135,19 @@ app.post('/api/chat', async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Sistem Hatası:", error);
-
+        console.error("Archarcx Sistem Hatası:", error);
         res.status(500).json({
-            error: "Sunucu hatası oluştu.",
+            error: "İşlem sırasında bir hata oluştu.",
             detail: error.message
         });
     }
 });
 
+// Sunucu Başlatma
 const PORT = process.env.PORT || 3000;
-
 app.listen(PORT, () => {
     console.log("========================================");
-    console.log("ArchArcx v4.0 [Flux & Kaynak Motoru] Aktif!");
-    console.log(`Adres: http://localhost:${PORT}`);
+    console.log("   ARCHARCX V4.0 [WAVESPEED ACTIVE]   ");
+    console.log(`   Adres: http://localhost:${PORT}      `);
     console.log("========================================");
 });
