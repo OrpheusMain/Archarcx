@@ -1,32 +1,3 @@
-const express = require('express');
-const { Mistral } = require('@mistralai/mistralai');
-require('dotenv').config();
-
-const app = express();
-app.use(express.json());
-app.use(express.static(__dirname));
-
-const client = new Mistral({ apiKey: process.env.MISTRAL_API_KEY });
-
-function generateImageUrl(prompt) {
-
-    let cleanPrompt = prompt
-        .replace(/resim|görsel|çiz|oluştur|yap|image|generate/gi, '')
-        .trim();
-
-    if (!cleanPrompt || cleanPrompt.length < 2) {
-        cleanPrompt = "cyberpunk digital art masterpiece";
-    }
-
-    const enhancedPrompt = encodeURIComponent(
-        `${cleanPrompt}, ultra detailed, 4k resolution`
-    );
-
-    const seed = Math.floor(Math.random() * 1000000);
-
-    return `https://image.pollinations.ai/prompt/${enhancedPrompt}?seed=${seed}&width=1024&height=1024&nologo=true&model=flux`;
-}
-
 app.post('/api/chat', async (req, res) => {
     const { messages } = req.body;
 
@@ -35,6 +6,17 @@ app.post('/api/chat', async (req, res) => {
     }
 
     const lastUserMsg = messages[messages.length - 1].content;
+    const trimmedMsg = lastUserMsg ? lastUserMsg.trim() : "";
+
+    // --- YENİ EKLENEN KONTROL ---
+    // Eğer mesaj boşsa, sadece noktalama işaretlerinden/sembollerden oluşuyorsa (örn: '.', '...', '?!') veya çok kısaysa:
+    if (!trimmedMsg || /^[\p{P}\p{S}\s]+$/u.test(trimmedMsg) || trimmedMsg.length < 2) {
+        return res.json({
+            response: "Efendim? Sadece noktalama işareti veya çok kısa bir karakter girdiniz. Size teknik konularda veya projelerinizde nasıl yardımcı olabilirim?",
+            type: "text"
+        });
+    }
+    // ----------------------------
 
     try {
         const msg = lastUserMsg.toLowerCase();
@@ -73,7 +55,6 @@ app.post('/api/chat', async (req, res) => {
                 <div class="flex flex-wrap gap-2">`;
 
             if (sourcesText) {
-
                 const keywords = sourcesText.split(",").map(k => k.trim()).filter(k => k);
                 
                 keywords.forEach(query => {
@@ -104,13 +85,4 @@ app.post('/api/chat', async (req, res) => {
             detail: error.message
         });
     }
-});
-
-const PORT = process.env.PORT || 3000;
-
-app.listen(PORT, () => {
-    console.log("========================================");
-    console.log("ArchArcx v4.0 [Flux & Kaynak Motoru] Aktif!");
-    console.log(`Adres: http://localhost:${PORT}`);
-    console.log("========================================");
 });
