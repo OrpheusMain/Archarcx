@@ -1,4 +1,4 @@
-,const express = require('express');
+const express = require('express');
 const { Mistral } = require('@mistralai/mistralai');
 require('dotenv').config();
 
@@ -6,7 +6,15 @@ const app = express();
 app.use(express.json());
 app.use(express.static(__dirname));
 
-const client = new Mistral({ apiKey: process.env.MISTRAL_API_KEY });
+// Güvenli Mistral İstemcisi Başlatma (Key yoksa çökmeyi önler)
+let client = null;
+try {
+    if (process.env.MISTRAL_API_KEY) {
+        client = new Mistral({ apiKey: process.env.MISTRAL_API_KEY });
+    }
+} catch (e) {
+    console.error("Mistral istemcisi başlatılamadı:", e);
+}
 
 function generateImageUrl(prompt) {
     let cleanPrompt = prompt
@@ -27,6 +35,13 @@ function generateImageUrl(prompt) {
 }
 
 app.post('/api/chat', async (req, res) => {
+    if (!client) {
+        return res.status(500).json({ 
+            error: "API Anahtarı Eksik", 
+            detail: "MISTRAL_API_KEY ortam değişkeni (environment variable) Vercel üzerinde tanımlı değil." 
+        });
+    }
+
     const { messages } = req.body;
 
     if (!messages || messages.length === 0) {
@@ -36,7 +51,6 @@ app.post('/api/chat', async (req, res) => {
     const lastUserMsg = messages[messages.length - 1].content;
     const trimmedMsg = lastUserMsg ? lastUserMsg.trim() : "";
 
-    // Nokta, sembol, boşluk veya çok kısa girdiler için koruma filtresi
     if (!trimmedMsg || /^[\p{P}\p{S}\s]+$/u.test(trimmedMsg) || trimmedMsg.length < 2) {
         return res.json({
             response: "Efendim? Sadece noktalama işareti veya çok kısa bir karakter girdiniz. Size teknik konularda veya projelerinizde nasıl yardımcı olabilirim?",
@@ -113,16 +127,13 @@ app.post('/api/chat', async (req, res) => {
     }
 });
 
-// Lokal geliştirme için (node server.js ile çalıştırırken)
+// Yerel test için
 if (require.main === module) {
     const PORT = process.env.PORT || 3000;
     app.listen(PORT, () => {
-        console.log("========================================");
-        console.log("ArchArcx v4.0 [Flux & Kaynak Motoru] Aktif!");
-        console.log(`Adres: http://localhost:${PORT}`);
-        console.log("========================================");
+        console.log(`Sunucu çalışıyor: http://localhost:${PORT}`);
     });
 }
 
-// Vercel Serverless Function olarak çalıştırması için dışa aktarıyoruz:
+// Vercel serverless function dışa aktarımı
 module.exports = app;
