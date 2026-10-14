@@ -6,17 +6,10 @@ const app = express();
 app.use(express.json());
 app.use(express.static(__dirname));
 
-// Güvenli Mistral İstemcisi Başlatma (Key yoksa çökmeyi önler)
-let client = null;
-try {
-    if (process.env.MISTRAL_API_KEY) {
-        client = new Mistral({ apiKey: process.env.MISTRAL_API_KEY });
-    }
-} catch (e) {
-    console.error("Mistral istemcisi başlatılamadı:", e);
-}
+const client = new Mistral({ apiKey: process.env.MISTRAL_API_KEY });
 
 function generateImageUrl(prompt) {
+
     let cleanPrompt = prompt
         .replace(/resim|görsel|çiz|oluştur|yap|image|generate/gi, '')
         .trim();
@@ -35,13 +28,6 @@ function generateImageUrl(prompt) {
 }
 
 app.post('/api/chat', async (req, res) => {
-    if (!client) {
-        return res.status(500).json({ 
-            error: "API Anahtarı Eksik", 
-            detail: "MISTRAL_API_KEY ortam değişkeni (environment variable) Vercel üzerinde tanımlı değil." 
-        });
-    }
-
     const { messages } = req.body;
 
     if (!messages || messages.length === 0) {
@@ -49,14 +35,6 @@ app.post('/api/chat', async (req, res) => {
     }
 
     const lastUserMsg = messages[messages.length - 1].content;
-    const trimmedMsg = lastUserMsg ? lastUserMsg.trim() : "";
-
-    if (!trimmedMsg || /^[\p{P}\p{S}\s]+$/u.test(trimmedMsg) || trimmedMsg.length < 2) {
-        return res.json({
-            response: "Efendim? Sadece noktalama işareti veya çok kısa bir karakter girdiniz. Size teknik konularda veya projelerinizde nasıl yardımcı olabilirim?",
-            type: "text"
-        });
-    }
 
     try {
         const msg = lastUserMsg.toLowerCase();
@@ -95,6 +73,7 @@ app.post('/api/chat', async (req, res) => {
                 <div class="flex flex-wrap gap-2">`;
 
             if (sourcesText) {
+
                 const keywords = sourcesText.split(",").map(k => k.trim()).filter(k => k);
                 
                 keywords.forEach(query => {
@@ -127,13 +106,11 @@ app.post('/api/chat', async (req, res) => {
     }
 });
 
-// Yerel test için
-if (require.main === module) {
-    const PORT = process.env.PORT || 3000;
-    app.listen(PORT, () => {
-        console.log(`Sunucu çalışıyor: http://localhost:${PORT}`);
-    });
-}
+const PORT = process.env.PORT || 3000;
 
-// Vercel serverless function dışa aktarımı
-module.exports = app;
+app.listen(PORT, () => {
+    console.log("========================================");
+    console.log("ArchArcx v4.0 [Flux & Kaynak Motoru] Aktif!");
+    console.log(`Adres: http://localhost:${PORT}`);
+    console.log("========================================");
+});
