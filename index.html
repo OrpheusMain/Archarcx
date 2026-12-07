@@ -945,7 +945,7 @@
             navigator.clipboard.writeText(code);
             const old = btn.innerText;
             btn.innerText = t('copied');
-            showToast(t('toastCopied'), ':3');
+            showToast(t('toastCopied'), '');
             setTimeout(() => btn.innerText = old, 2000);
         };
 
@@ -1162,7 +1162,7 @@
                 chats[renameTargetId].title = val;
                 persistChats();
                 loadChatHistory();
-                showToast(t('toastRenamed'), ':3');
+                showToast(t('toastRenamed'), '');
             }
             renameModal.classList.add('invisible', 'opacity-0');
         };
@@ -1186,7 +1186,7 @@
         botPersonalitySelect.onchange = function () {
             settings.personality = this.value;
             persistSettings();
-            showToast(t('toastPersonaSaved'), ':3');
+            showToast(t('toastPersonaSaved'), '');
         };
 
         hwAccelToggle.onchange = function () {
@@ -1200,7 +1200,7 @@
                 settings.lang = this.dataset.lang;
                 persistSettings();
                 applyLanguage();
-                showToast(t('toastLangSaved'), ':3');
+                showToast(t('toastLangSaved'), '');
             };
         });
 
@@ -1215,7 +1215,7 @@
             botPersonalitySelect.value = settings.personality;
             hwAccelToggle.checked = settings.hwAccel;
             applyLanguage();
-            showToast(t('toastReset'), ':3');
+            showToast(t('toastReset'), '');
         };
 
         const infoButton = document.getElementById('info-button');
