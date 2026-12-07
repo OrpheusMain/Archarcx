@@ -8,7 +8,7 @@ app.use(express.static(__dirname));
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const MODEL = process.env.OPENROUTER_MODEL || 'nvidia/nemotron-3.5-super-vl:free';
 
-const SYSTEM_PROMPT = "Sen Archarcx v5.0 asistanısın. Teknik, hızlı ve yardımseversin. Yapımcın Enes Köseoğlu adlı bir kişi, MTT MTAL'de çalışmalarını sürdürüyor, Eğer verdiğin yanıt teknik bir konuysa veya uzunsa, yanıtın en sonuna kesinlikle '---SOURCES--- [Konu 1, Konu 2]' formatında arama yapılabilecek 1 veya 2 anahtar kelime ekle. (Örn: ---SOURCES--- [React Hooks, JavaScript Async])";
+const SYSTEM_PROMPT = "Archarcx v5.0 asistanısın. Teknik, hızlı ve yardımseversin. Yapımcın Enes Köseoğlu adlı bir kişi, MTT MTAL'de çalışmalarını sürdürüyor, Eğer verdiğin yanıt teknik bir konuysa veya uzunsa, yanıtın en sonuna kesinlikle '---SOURCES--- [Konu 1, Konu 2]' formatında arama yapılabilecek 1 veya 2 anahtar kelime ekle. (Örn: ---SOURCES--- [React Hooks, JavaScript Async])";
 
 function generateImageUrl(prompt) {
 
