@@ -1,12 +1,14 @@
 const express = require('express');
-const { Mistral } = require('@mistralai/mistralai');
 require('dotenv').config();
 
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: '2mb' }));
 app.use(express.static(__dirname));
 
-const client = new Mistral({ apiKey: process.env.MISTRAL_API_KEY });
+const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
+const MODEL = process.env.OPENROUTER_MODEL || 'nvidia/nemotron-3.5-super-vl:free';
+
+const SYSTEM_PROMPT = "Sen Archarcx v5.0 asistanısın. Teknik, hızlı ve yardımseversin. Yapımcın Enes Köseoğlu adlı bir kişi, MTT MTAL'de çalışmalarını sürdürüyor, Eğer verdiğin yanıt teknik bir konuysa veya uzunsa, yanıtın en sonuna kesinlikle '---SOURCES--- [Konu 1, Konu 2]' formatında arama yapılabilecek 1 veya 2 anahtar kelime ekle. (Örn: ---SOURCES--- [React Hooks, JavaScript Async])";
 
 function generateImageUrl(prompt) {
 
@@ -30,7 +32,7 @@ function generateImageUrl(prompt) {
 app.post('/api/chat', async (req, res) => {
     const { messages } = req.body;
 
-    if (!messages || messages.length === 0) {
+    if (!Array.isArray(messages) || messages.length === 0) {
         return res.status(400).json({ error: "Mesaj yok." });
     }
 
@@ -49,19 +51,42 @@ app.post('/api/chat', async (req, res) => {
             });
         }
 
-        const response = await client.chat.complete({
-            model: "mistral-large-latest",
-            messages: [
-                {
-                    role: "system",
-                    content: "Sen Archarcx v4.0 asistanısın. Teknik, hızlı ve yardımseversin. Yapımcın Enes Köseoğlu adlı bir kişi, MTT MTAL'de çalışmalarını sürdürüyor, Eğer verdiğin yanıt teknik bir konuysa veya uzunsa, yanıtın en sonuna kesinlikle '---SOURCES--- [Konu 1, Konu 2]' formatında arama yapılabilecek 1 veya 2 anahtar kelime ekle. (Örn: ---SOURCES--- [React Hooks, JavaScript Async])"
-                },
-                ...messages
-            ],
-            temperature: 0.7
+        // Frontend mesajlara "image" alanı ekliyor; API'ye sadece role + content gönder.
+        const cleanMessages = messages.map(m => ({
+            role: m.role === 'assistant' ? 'assistant' : 'user',
+            content: String(m.content || '')
+        }));
+
+        const apiRes = await fetch(OPENROUTER_URL, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
+                'Content-Type': 'application/json',
+                'X-Title': 'ArchArcx'
+            },
+            body: JSON.stringify({
+                model: MODEL,
+                messages: [
+                    { role: 'system', content: SYSTEM_PROMPT },
+                    ...cleanMessages
+                ],
+                temperature: 0.7,
+                // Reasoning varsayılan olarak açık; hız için kapalı. Açmak için bu satırı sil.
+                reasoning: { enabled: false }
+            })
         });
 
-        let botResponse = response.choices[0].message.content;
+        const data = await apiRes.json().catch(() => ({}));
+
+        if (!apiRes.ok) {
+            const detail = (data && data.error && data.error.message) || `HTTP ${apiRes.status}`;
+            throw new Error(detail);
+        }
+
+        let botResponse = data.choices?.[0]?.message?.content;
+        if (!botResponse) {
+            throw new Error('Modelden boş yanıt geldi.');
+        }
 
         if (botResponse.includes("---SOURCES---")) {
             const parts = botResponse.split("---SOURCES---");
@@ -75,7 +100,7 @@ app.post('/api/chat', async (req, res) => {
             if (sourcesText) {
 
                 const keywords = sourcesText.split(",").map(k => k.trim()).filter(k => k);
-                
+
                 keywords.forEach(query => {
                     resourceHtml += `
                     <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(query)}" target="_blank" class="flex items-center gap-2 px-3 py-1 bg-red-600/20 hover:bg-red-600/40 text-red-400 text-xs rounded-full transition-all border border-red-600/30 no-underline">
@@ -88,7 +113,7 @@ app.post('/api/chat', async (req, res) => {
                 });
             }
             resourceHtml += `</div></div>`;
-            botResponse = mainContent + resourceHtml; 
+            botResponse = mainContent + resourceHtml;
         }
 
         res.json({
@@ -108,9 +133,14 @@ app.post('/api/chat', async (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-    console.log("========================================");
-    console.log("ArchArcx v4.0 [Flux & Kaynak Motoru] Aktif!");
-    console.log(`Adres: http://localhost:${PORT}`);
-    console.log("========================================");
-});
+// Vercel'de app export edilir, lokalde dinlenir.
+if (process.env.VERCEL) {
+    module.exports = app;
+} else {
+    app.listen(PORT, () => {
+        console.log("========================================");
+        console.log("ArchArcx [Nemotron 3.5 Super VL via OpenRouter] Aktif!");
+        console.log(`Adres: http://localhost:${PORT}`);
+        console.log("========================================");
+    });
+}
