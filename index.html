@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ArchArcx V5.0</title>
+    <title>ArchArcx AI</title>
     <link rel="icon" type="image/png" href="archarcx.png" />
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
@@ -113,7 +113,6 @@
             position: relative;
         }
 
-        /* ---------- Ambient animated backdrop ---------- */
         .ambient-orb {
             position: fixed;
             border-radius: 50%;
@@ -164,7 +163,6 @@
             z-index: 2;
         }
 
-        /* ---------- Code windows ---------- */
         .code-window {
             margin: 1.5rem 0;
             border-radius: 12px;
@@ -231,7 +229,6 @@
         }
         .bot-image:hover { transform: scale(1.01); }
 
-        /* ---------- Scrollbars ---------- */
         #messages-container::-webkit-scrollbar,
         #chat-history::-webkit-scrollbar,
         .custom-scrollbar::-webkit-scrollbar {
@@ -264,7 +261,6 @@
             scrollbar-color: var(--border) transparent;
         }
 
-        /* ---------- Motion library ---------- */
         @keyframes progress { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
         .progress-bar-inner { animation: progress 2s infinite linear; }
 
@@ -332,7 +328,6 @@
             50% { transform: translateY(-3px); }
         }
 
-        /* ---------- Sidebar ---------- */
         .sidebar { background: var(--glass-bg); transform: translateX(-100%); transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1); z-index: 60; }
         .sidebar.open { transform: translateX(0); }
 
@@ -352,7 +347,6 @@
         }
         .history-item.active::before { transform: scaleY(1); }
 
-        /* ---------- Settings ---------- */
         .setting-group {
             margin-bottom: 25px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
@@ -467,7 +461,6 @@
         }
         .danger-zone:hover { background: rgba(255, 80, 80, 0.1); border-color: rgba(255, 80, 80, 0.4); }
 
-        /* ---------- Input footer ---------- */
         #chat-form .input-shell {
             transition: border-color 0.3s ease, box-shadow 0.3s ease;
         }
@@ -485,14 +478,12 @@
             transition: color 0.25s ease;
         }
 
-        /* ---------- Empty state ---------- */
         @keyframes gentleFloat {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-8px); }
         }
         .empty-float { animation: gentleFloat 4s ease-in-out infinite; }
 
-        /* ---------- Reduced motion ---------- */
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.001ms !important;
@@ -501,7 +492,6 @@
             }
         }
 
-        /* Focus visibility */
         button:focus-visible, input:focus-visible, select:focus-visible {
             outline: 2px solid var(--accent);
             outline-offset: 2px;
@@ -519,7 +509,6 @@
         ?
     </button>
 
-    <!-- TOAST -->
     <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-[200] px-5 py-3 rounded-xl glass-effect text-sm font-semibold flex items-center gap-2 pointer-events-none opacity-0" style="border-color: var(--accent);">
         <span id="toast-icon">✓</span>
         <span id="toast-text">Kaydedildi</span>
@@ -574,10 +563,10 @@
                 <div class="setting-group">
                     <label data-i18n="personalityLabel">Bot Kişiliği</label>
                     <select id="bot-personality" class="custom-select">
-                        <option value="technical" data-i18n="personaTechnical">Teknik Asistan (Kod Odaklı)</option>
+                        <option value="technical" data-i18n="personaTechnical">Teknik Asistan</option>
                         <option value="creative" data-i18n="personaCreative">Yaratıcı Tasarımcı</option>
                         <option value="minimalist" data-i18n="personaMinimalist">Kısa ve Öz Cevaplar</option>
-                        <option value="tutor" data-i18n="personaTutor">Öğretici (Adım Adım Açıklama)</option>
+                        <option value="tutor" data-i18n="personaTutor">Öğretici</option>
                     </select>
                     <small class="desc" data-i18n="personalityDesc">Yanıtların tonunu ve karşılama mesajını belirler.</small>
                 </div>
@@ -743,7 +732,6 @@
 
         marked.setOptions({ breaks: true, gfm: true });
 
-        // ---------------- i18n ----------------
         const STRINGS = {
             tr: {
                 settingsTitle: 'Sistem Ayarları',
@@ -845,12 +833,10 @@
             });
             document.documentElement.lang = settings.lang;
             if (currentChatId && chats[currentChatId] && chats[currentChatId].title === '__NEW__') {
-                // title placeholder resolved at render time
             }
             loadChatHistory();
         }
 
-        // ---------------- Persistence ----------------
         function persistChats() {
             try { localStorage.setItem('archarcx_chats', JSON.stringify(chats)); } catch (e) {}
         }
@@ -865,7 +851,6 @@
             } catch (e) {}
         }
 
-        // ---------------- Toast ----------------
         let toastTimer = null;
         function showToast(message, icon) {
             const toast = document.getElementById('toast');
@@ -882,7 +867,6 @@
             }, 2200);
         }
 
-        // ---------------- Theme ----------------
         function setTheme(themeName, opts) {
             const silent = opts && opts.silent;
             document.body.classList.remove(
@@ -895,10 +879,9 @@
             document.querySelectorAll('.theme-swatch').forEach(sw => {
                 sw.classList.toggle('active-theme', sw.dataset.theme === themeName);
             });
-            if (!silent) showToast(t('toastThemeSaved'), '🎨');
+            if (!silent) showToast(t('toastThemeSaved'), ':D');
         }
 
-        // ---------------- Thinking indicator ----------------
         function setThinking(status) {
             if (!status) { thinkingArea.innerHTML = ''; return; }
             thinkingArea.innerHTML = `
@@ -962,7 +945,7 @@
             navigator.clipboard.writeText(code);
             const old = btn.innerText;
             btn.innerText = t('copied');
-            showToast(t('toastCopied'), '📋');
+            showToast(t('toastCopied'), ':3');
             setTimeout(() => btn.innerText = old, 2000);
         };
 
@@ -1071,7 +1054,6 @@
             overlay.classList.toggle('hidden', !isOpen);
         }
 
-        // ---------------- Personality-driven reply simulation ----------------
         function personaReply(userText) {
             const persona = settings.personality;
             const replies = {
@@ -1125,7 +1107,6 @@
                     loadChatHistory();
                 }
             } catch (err) {
-                // No backend available in this static preview — simulate locally so the UI stays functional.
                 await new Promise(r => setTimeout(r, 500));
                 setThinking(null);
                 const simulated = personaReply(val);
@@ -1165,7 +1146,6 @@
             if (!currentChatId) startNewChat(); else renderMessages();
         };
 
-        // ---------------- Rename modal ----------------
         const renameModal = document.getElementById('rename-modal');
         const renameInput = document.getElementById('rename-input');
         function openRenameModal(id) {
@@ -1182,7 +1162,7 @@
                 chats[renameTargetId].title = val;
                 persistChats();
                 loadChatHistory();
-                showToast(t('toastRenamed'), '✏️');
+                showToast(t('toastRenamed'), ':3');
             }
             renameModal.classList.add('invisible', 'opacity-0');
         };
@@ -1190,7 +1170,6 @@
             if (e.key === 'Enter') document.getElementById('rename-confirm').click();
         });
 
-        // ---------------- Settings modal ----------------
         const settingsModal = document.getElementById('settings-modal');
         const openSettingsBtn = document.getElementById('open-settings');
         const closeSettingsBtn = document.getElementById('close-settings');
@@ -1207,7 +1186,7 @@
         botPersonalitySelect.onchange = function () {
             settings.personality = this.value;
             persistSettings();
-            showToast(t('toastPersonaSaved'), '🧠');
+            showToast(t('toastPersonaSaved'), ':3');
         };
 
         hwAccelToggle.onchange = function () {
@@ -1221,7 +1200,7 @@
                 settings.lang = this.dataset.lang;
                 persistSettings();
                 applyLanguage();
-                showToast(t('toastLangSaved'), '🌐');
+                showToast(t('toastLangSaved'), ':3');
             };
         });
 
@@ -1236,10 +1215,9 @@
             botPersonalitySelect.value = settings.personality;
             hwAccelToggle.checked = settings.hwAccel;
             applyLanguage();
-            showToast(t('toastReset'), '↺');
+            showToast(t('toastReset'), ':3');
         };
 
-        // ---------------- Info modal ----------------
         const infoButton = document.getElementById('info-button');
         const infoModal = document.getElementById('info-modal');
         const infoClose = document.getElementById('info-close');
@@ -1248,7 +1226,6 @@
         infoClose.onclick = () => infoModal.classList.add('invisible', 'opacity-0');
         infoModal.onclick = (e) => { if (e.target === infoModal) infoModal.classList.add('invisible', 'opacity-0'); };
 
-        // ---------------- Live preview ----------------
         let lastRunCode = '';
         function runCode(btn) {
             const code = btn.closest('.code-window').querySelector('code').innerText;
@@ -1298,7 +1275,6 @@
             else previewSidebar.classList.add('translate-x-full');
         }
 
-        // ---------------- File attach (kept, wired safely) ----------------
         let selectedFile = null;
         function handleFileSelect(event) {
             const file = event.target.files[0];
@@ -1318,7 +1294,6 @@
             if (areaEl) areaEl.classList.add('hidden');
         }
 
-        // ---------------- Boot ----------------
         window.onload = () => {
             loadPersisted();
             document.getElementById('chat-container').classList.replace('opacity-0', 'opacity-100');
