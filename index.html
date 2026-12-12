@@ -862,7 +862,7 @@
         function showToast(message, icon) {
             const toast = document.getElementById('toast');
             document.getElementById('toast-text').textContent = message;
-            document.getElementById('toast-icon').textContent = icon || '✓';
+            document.getElementById('toast-icon').textContent = icon || '';
             toast.classList.remove('toast-out');
             toast.classList.remove('opacity-0');
             toast.classList.add('toast-in');
